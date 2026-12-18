@@ -545,7 +545,7 @@ th:hover .col-rh,.col-rh:hover,.col-rh.rh-drag{opacity:1;background:rgba(255,255
     <select class="sheet-select" id="estoqueSheetSelect" onchange="loadEstoqueSheet(this.value)" style="min-width:200px"></select>
   </div>
   <div style="padding:16px 20px 60px" id="estoque-body">
-    <div style="padding:2rem;color:var(--muted)">Configure a URL da API de Estoque nas configurações (⚙) para carregar esta aba.</div>
+    <div style="padding:2rem;text-align:center;color:var(--muted)"><div class="spin2" style="margin:0 auto 8px"></div>Carregando...</div>
   </div>
 </div>
 
@@ -560,7 +560,7 @@ th:hover .col-rh,.col-rh:hover,.col-rh.rh-drag{opacity:1;background:rgba(255,255
     <button class="tab-btn" id="tetab-btn-bace" onclick="showTempoEstTab('bace')">Bahia e Ceará</button>
     <button class="tab-btn" id="tetab-btn-pepb" onclick="showTempoEstTab('pepb')">Pernambuco e Paraíba</button>
   </div>
-  <div id="tempo-est-tab-geral" style="padding:12px 20px 60px"><div style="padding:2rem;color:var(--muted)">Configure a URL da API de Estoque nas configurações (⚙) para carregar esta aba.</div></div>
+  <div id="tempo-est-tab-geral" style="padding:12px 20px 60px"><div style="padding:2rem;text-align:center;color:var(--muted)"><div class="spin2" style="margin:0 auto 8px"></div>Carregando...</div></div>
   <div id="tempo-est-tab-bace" style="padding:12px 20px 60px;display:none"></div>
   <div id="tempo-est-tab-pepb" style="padding:12px 20px 60px;display:none"></div>
   <div id="tempo-estoque-body" style="display:none"></div>
@@ -588,7 +588,7 @@ th:hover .col-rh,.col-rh:hover,.col-rh.rh-drag{opacity:1;background:rgba(255,255
     <select class="sheet-select" id="agingEstoqueSheetSelect" onchange="loadAgingEstoqueSheet(this.value)" style="min-width:200px"></select>
   </div>
   <div style="padding:16px 20px 60px" id="aging-estoque-body">
-    <div style="padding:2rem;color:var(--muted)">Configure a URL da API de Estoque nas configurações (⚙) para carregar esta aba.</div>
+    <div style="padding:2rem;text-align:center;color:var(--muted)"><div class="spin2" style="margin:0 auto 8px"></div>Carregando...</div>
   </div>
 </div>
 
@@ -599,7 +599,7 @@ th:hover .col-rh,.col-rh:hover,.col-rh.rh-drag{opacity:1;background:rgba(255,255
     <select class="sheet-select" id="agingOficinaSheetSelect" onchange="loadAgingOficinaSheet(this.value)" style="min-width:200px"></select>
   </div>
   <div style="padding:16px 20px 60px" id="aging-oficina-body">
-    <div style="padding:2rem;color:var(--muted)">Configure a URL da API de Estoque nas configurações (⚙) para carregar esta aba.</div>
+    <div style="padding:2rem;text-align:center;color:var(--muted)"><div class="spin2" style="margin:0 auto 8px"></div>Carregando...</div>
   </div>
 </div>
 
@@ -638,7 +638,7 @@ th:hover .col-rh,.col-rh:hover,.col-rh.rh-drag{opacity:1;background:rgba(255,255
     <select class="sheet-select" id="backCustoSheetSelect" onchange="loadBackCustoSheet(this.value)" style="min-width:200px"></select>
   </div>
   <div style="padding:16px 20px 60px" id="back-custo-body">
-    <div style="padding:2rem;color:var(--muted)">Configure a URL da API Back - Custo nas configurações (⚙) para carregar esta aba.</div>
+    <div style="padding:2rem;text-align:center;color:var(--muted)"><div class="spin2" style="margin:0 auto 8px"></div>Carregando...</div>
   </div>
 </div>
 
@@ -654,7 +654,7 @@ th:hover .col-rh,.col-rh:hover,.col-rh.rh-drag{opacity:1;background:rgba(255,255
     </div>
   </div>
   <div style="padding:16px 20px 60px" id="back-prod-body">
-    <div style="padding:2rem;color:var(--muted)">Configure a URL da API <b>Back Produtivo</b> nas configurações (⚙) para carregar esta aba.</div>
+    <div style="padding:2rem;text-align:center;color:var(--muted)"><div class="spin2" style="margin:0 auto 8px"></div>Carregando...</div>
   </div>
 </div>
 
@@ -664,7 +664,7 @@ th:hover .col-rh,.col-rh:hover,.col-rh.rh-drag{opacity:1;background:rgba(255,255
     <select class="sheet-select" id="aval2SheetSelect" onchange="loadAval2Sheet(this.value)" style="min-width:200px"></select>
   </div>
   <div style="padding:16px 20px 60px" id="aval2-body">
-    <div style="padding:2rem;color:var(--muted)">Configure a URL da API <b>Avaliações</b> nas configurações (⚙) para carregar esta aba.</div>
+    <div style="padding:2rem;text-align:center;color:var(--muted)"><div class="spin2" style="margin:0 auto 8px"></div>Carregando...</div>
   </div>
 </div>
 
@@ -756,6 +756,38 @@ const URL_AVAL   = 'https://script.google.com/macros/s/AKfycbxa7uc4ghRLWc8zQeq3a
 const BA_CE = ['BYD - CAMINHO DAS ARVORES','BYD - WASHINGTON SOARES','RENAULT BONOCO SEMINOVOS','RENAULT IGUATEMI','RENAULT LAURO','VIA SUL DUNAS','NISSAN PARALELA'];
 const PE_PB = ['FORD IMBIRIBEIRA','NISSAN CAXANGA','RENAULT EPITACIO PESSOA','RENAULT IMBIRIBEIRA SEMINOVOS','RENAULT OLINDA','RENAULT PRADO SEMINOVOS','VIA SUL AV. NORTE SEMINOVOS','VIA SUL MATRIZ'];
 const MONTHS = ['','Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+// ── ABA DO MÊS VIGENTE (padrão único de todas as abas do painel) ─────────────
+// Lê mês/ano do nome da aba ("DEZEMBRO SHOWROOM 26", "Dezembro 2026", "Oficina Dezembro", "DEZ 26").
+function _abaMesAno(nome){
+  const u=String(nome||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+  const CHEIO=['JANEIRO','FEVEREIRO','MARCO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'];
+  const ABREV=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+  let m=CHEIO.findIndex(x=>u.indexOf(x)>=0);
+  if(m<0){ const tk=u.split(/[^A-Z]+/); m=ABREV.findIndex(x=>tk.indexOf(x)>=0); }
+  if(m<0) return null;
+  let ano=null, a=u.match(/\b(20\d{2})\b/);
+  if(a) ano=+a[1]; else { a=u.match(/\b(\d{2})\b/); if(a && +a[1]>=20 && +a[1]<=39) ano=2000+(+a[1]); }
+  return {m, ano};
+}
+// Escolhe a aba do mês corrente; se ela não existir, a mais recente que não esteja no futuro.
+// Aba de OFICINA só entra se for a única do mês. No mesmo mês, SHOWROOM vem antes de REPASSE.
+// Retorna null se nenhum nome tiver mês — aí cada aba mantém o critério que tinha.
+function _abaVigente(sheets){
+  const hoje=new Date(), ref=hoje.getFullYear()*12+hoje.getMonth();
+  const lst=(sheets||[]).map((n,i)=>{
+    const d=_abaMesAno(n); if(!d) return null;
+    let ano=d.ano; if(ano===null){ ano=hoje.getFullYear(); if(ano*12+d.m>ref) ano--; }
+    return {n,i,key:ano*12+d.m,oficina:/OFICINA/i.test(n)};
+  }).filter(Boolean);
+  if(!lst.length) return null;
+  const ok=lst.filter(x=>x.key<=ref), pool=ok.length?ok:lst;
+  const best=Math.max(...pool.map(x=>x.key));
+  let c=pool.filter(x=>x.key===best);
+  const semOf=c.filter(x=>!x.oficina); if(semOf.length) c=semOf;
+  const sr=c.filter(x=>/SHOWROOM/i.test(x.n)); if(sr.length) c=sr;   // vendas: abre em Showroom, não Repasse
+  return c[c.length-1].n;
+}
 
 const COLAB_MAP = {
   'Diogo e Carlão': [
@@ -1129,7 +1161,7 @@ async function loadVendas() {
     const sel = document.getElementById('sheetSelect');
     sel.innerHTML='';
     sheets.forEach(s=>{ const o=document.createElement('option'); o.value=s; o.textContent=s.trim(); sel.appendChild(o); });
-    const last = sheets[sheets.length-1];
+    const last = _abaVigente(sheets) || sheets[sheets.length-1];
     sel.value=last;
     document.getElementById('filterBar').style.display = currentPage==='vendas'?'flex':'none';
     setStatus('green',`Conectado · <b>${sheets.length}</b> abas`);
@@ -1368,7 +1400,7 @@ function renderKPIs(id) {
   const pv=new Set(rawRows.pepb.map(r=>r.loja)).size;
   document.getElementById('kpiStrip').innerHTML=`
     <div class="kpi hl"><div class="kpi-label">Volume de Venda · ${labels[id]}</div><div class="kpi-val">${tv}</div></div>
-    <div class="kpi"><div class="kpi-label">% Margem Média</div><div class="kpi-val" style="color:var(--green)">${pct2(am)}</div></div>
+    <div class="kpi" title="Margem ponderada: soma da Margem R$ ÷ soma do Total Recebido. Não é a média simples dos % de cada venda."><div class="kpi-label">% Margem · ponderada</div><div class="kpi-val" style="color:var(--green)">${pct2(am)}</div></div>
     <div class="kpi"><div class="kpi-label">% Pago Médio</div><div class="kpi-val" style="color:var(--amber)">${pct1(ap)}</div></div>
     <div class="kpi"><div class="kpi-label">% Venda FIPE</div><div class="kpi-val" style="color:var(--blue)">${pct1(af)}</div></div>
     <div class="kpi"><div class="kpi-label">Lojas BA/CE</div><div class="kpi-val" style="${id==='bace'?'color:var(--accent)':''}">${bv}</div></div>
@@ -2962,7 +2994,7 @@ async function loadAval() {
     const sel = document.getElementById('avalSheetSelect');
     sel.innerHTML='';
     sheets.forEach(s=>{ const o=document.createElement('option'); o.value=s; o.textContent=s.trim(); sel.appendChild(o); });
-    const last = sheets[sheets.length-1];
+    const last = _abaVigente(sheets) || sheets[sheets.length-1];
     sel.value = last;
     await loadAvalMonth(last);
   } catch(e) {
@@ -3391,8 +3423,11 @@ function renderAvalTable(empresas) {
     return `<th onclick="sortAvalTable('${c.k}')" style="${c.w?`width:${c.w}px;`:''}text-align:${al};cursor:pointer;user-select:none">${c.l} <span style="font-size:9px;${ac}">${arr}</span></th>`;
   }).join('');
 
-  const gAv = empresas.length ? empresas.reduce((s,r)=>s+(r.avgAv||0),0)/empresas.length : 0;
-  const gMe = empresas.length ? empresas.reduce((s,r)=>s+(r.avgMe||0),0)/empresas.length : 0;
+  // Média ponderada pelo nº de avaliações (mesma conta do cartão "Média Avaliação").
+  // Antes era média simples das médias das empresas: loja com 3 avaliações pesava igual a uma com 300.
+  const _nAv = empresas.reduce((s,r)=>s+(r.avN||0),0), _nMe = empresas.reduce((s,r)=>s+(r.meN||0),0);
+  const gAv = _nAv ? empresas.reduce((s,r)=>s+(r.avgAv||0)*(r.avN||0),0)/_nAv : 0;
+  const gMe = _nMe ? empresas.reduce((s,r)=>s+(r.avgMe||0)*(r.meN||0),0)/_nMe : 0;
   const tq  = empresas.reduce((s,r)=>s+r.qtd,0);
   const tav20 = empresas.reduce((s,r)=>s+r.av20,0);
   const tme10 = empresas.reduce((s,r)=>s+r.me10,0);
@@ -3745,7 +3780,7 @@ function initTempoEstoquePage(){
     const sheets=data.sheets||[];
     sel.innerHTML=sheets.map(s=>'<option value="'+s+'">'+s+'</option>').join('');
     if(!sel.options.length) return;
-    const match=sheets[sheets.length-1];
+    const match=_abaVigente(sheets)||sheets[sheets.length-1];
     sel.value=match;
     loadTempoEstoqueSheet(match);
   }).catch(()=>{ sel.innerHTML='<option>Erro ao carregar abas</option>'; });
@@ -4368,7 +4403,7 @@ function buildGiroContent(target, rows, name) {
   <!-- Header -->
   <div style="background:#111;padding:14px 20px 12px;border-bottom:3px solid #111;border-radius:3px 3px 0 0;margin-bottom:16px">
     <div style="font-size:19px;font-weight:700;color:#fff">Giro de Estoque por Modelo — ${name}</div>
-    <div style="font-size:9px;color:#888;text-transform:uppercase;letter-spacing:2px;margin-top:3px">Média de dias em estoque por família · SHOWROOM</div>
+    <div style="font-size:9px;color:#888;text-transform:uppercase;letter-spacing:2px;margin-top:3px">Média de dias em estoque por família · ${/REPASSE/i.test(String(name))?'REPASSE':'SHOWROOM'}</div>
   </div>
 
   <!-- KPI Strip -->
@@ -4467,7 +4502,7 @@ function initCriticoPage() {
   jsonp(API_ESTOQUE, {sheet:'__sheets__'}).then(data=>{
     const sheets = data.sheets||[];
     sel.innerHTML = sheets.map(s=>`<option value="${s}">${s}</option>`).join('');
-    if(sel.options.length) { sel.value=sel.options[0].value; loadCriticoSheet(sel.value); }
+    if(sel.options.length) { sel.value=_abaVigente(sheets)||sel.options[0].value; loadCriticoSheet(sel.value); }
   }).catch(()=>{
     sel.innerHTML='<option>Erro ao carregar abas</option>';
   });
@@ -4875,7 +4910,7 @@ function buildCriticoContent(target, rows, name) {
   <!-- Header -->
   <div style="background:#9a1c1c;padding:14px 20px 12px;border-bottom:3px solid #7a1212;border-radius:3px 3px 0 0;margin-bottom:16px">
     <div style="font-size:19px;font-weight:700;color:#fff">Estoque Antigo — ${name}</div>
-    <div style="font-size:9px;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:2px;margin-top:3px">Carros vendidos com mais de 60 dias em estoque · SHOWROOM</div>
+    <div style="font-size:9px;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:2px;margin-top:3px">Carros vendidos com mais de 60 dias em estoque · ${/REPASSE/i.test(String(name))?'REPASSE':'SHOWROOM'}</div>
   </div>
 
   <!-- KPI Strip -->
@@ -5089,7 +5124,7 @@ function initEstoquePage() {
     // Prioridade: aba com mês/ano mais recente (último da lista)
     const curMes = document.getElementById('f-mes')?.textContent?.toUpperCase()||'';
     const curAno = document.getElementById('f-ano')?.textContent||'';
-    const match = sheets.find(s => {
+    const match = _abaVigente(sheets) || sheets.find(s => {
       const su = s.toUpperCase();
       return (curMes && su.includes(curMes)) || (curAno && su.includes(curAno));
     }) || sheets[sheets.length - 1]; // fallback: última aba
@@ -5708,7 +5743,7 @@ function initEstPagoPage(){
   jsonp(API_ESTOQUE,{sheet:'__sheets__'}).then(d=>{
     const sheets=d.sheets||[];
     sel.innerHTML=sheets.map(x=>'<option value="'+x+'">'+x+'</option>').join('');
-    if(sheets.length){ sel.value=sheets[sheets.length-1]; loadEstPago(); }
+    if(sheets.length){ sel.value=_abaVigente(sheets)||sheets[sheets.length-1]; loadEstPago(); }
   }).catch(()=>{ sel.innerHTML='<option>Erro ao carregar abas</option>'; });
 }
 
@@ -6013,7 +6048,7 @@ function initAgingEstoquePage() {
   jsonp(API_ESTOQUE,{sheet:'__sheets__'}).then(data=>{
     const sheets=data.sheets||[];
     sel.innerHTML=sheets.map(s=>`<option value="${s}">${s}</option>`).join('');
-    if(sel.options.length){ sel.value=sel.options[0].value; loadAgingEstoqueSheet(sel.value); }
+    if(sel.options.length){ sel.value=_abaVigente(sheets)||sel.options[0].value; loadAgingEstoqueSheet(sel.value); }
   }).catch(()=>{ sel.innerHTML='<option>Erro ao carregar abas</option>'; });
 }
 
@@ -6310,7 +6345,7 @@ function initAgingOficinaPage() {
   jsonp(API_ESTOQUE,{sheet:'__sheets__'}).then(data=>{
     const sheets=data.sheets||[];
     sel.innerHTML=sheets.map(s=>'<option value="'+s+'">'+s+'</option>').join('');
-    if(sel.options.length){ sel.value=sel.options[0].value; loadAgingOficinaSheet(sel.value); }
+    if(sel.options.length){ sel.value=_abaVigente(sheets)||sel.options[0].value; loadAgingOficinaSheet(sel.value); }
   }).catch(()=>{ sel.innerHTML='<option>Erro ao carregar abas</option>'; });
 }
 
@@ -6790,7 +6825,7 @@ function initBackCustoPage() {
   jsonp(API_BACKCUSTO, {sheet:'__sheets__'}).then(data => {
     const sheets = data.sheets || [];
     sel.innerHTML = sheets.map(s => '<option value="'+s+'">'+s+'</option>').join('');
-    if(sel.options.length) { sel.value = sel.options[0].value; loadBackCustoSheet(sel.value); }
+    if(sel.options.length) { sel.value = _abaVigente(sheets) || sel.options[0].value; loadBackCustoSheet(sel.value); }
   }).catch(() => { sel.innerHTML = '<option>Erro ao carregar abas</option>'; });
 }
 
@@ -7060,7 +7095,7 @@ function initBackProdPage() {
   jsonp(API_BACKPRODPE, {sheet:'__sheets__'}).then(data => {
     const sheets = data.sheets || [];
     sel.innerHTML = sheets.map(s => '<option value="'+s+'">'+s+'</option>').join('');
-    if(sel.options.length) { sel.value = sel.options[0].value; loadBackProdSheet(sel.value); }
+    if(sel.options.length) { sel.value = _abaVigente(sheets) || sel.options[0].value; loadBackProdSheet(sel.value); }
   }).catch(() => { sel.innerHTML = '<option>Erro ao carregar abas</option>'; });
 }
 
@@ -7464,7 +7499,7 @@ function initAval2Page(){
   jsonp(API_AVAL2,{sheet:'__sheets__'}).then(data=>{
     const sheets=data.sheets||[];
     sel.innerHTML=sheets.map(s=>'<option value="'+s+'">'+s+'</option>').join('');
-    if(sel.options.length){ sel.value=sel.options[0].value; loadAval2Sheet(sel.value); }
+    if(sel.options.length){ sel.value=_abaVigente(sheets)||sel.options[0].value; loadAval2Sheet(sel.value); }
   }).catch(()=>{ sel.innerHTML='<option>Erro ao carregar abas</option>'; });
 }
 
