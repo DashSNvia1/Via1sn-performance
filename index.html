@@ -699,7 +699,7 @@ function _lsRm(k)   { try{ localStorage.removeItem(k); }catch(e){} }
 // ─────────────────────────────────────────────────────────────────────────────
 
 const URL_VENDAS = 'https://script.google.com/macros/s/AKfycbzUerLgBAER0V1Hqb4bdhFgRnu-eooa0cnYDA7GaCZmcjI3gqoYhm-GK8f9LupPLxAi5w/exec';
-const URL_AVAL   = 'https://script.google.com/macros/s/AKfycbxa7uc4ghRLWc8zQeq3ai8GblhH434BLYUxKyrDhXyDLkZXKJJ2tSFYOYchhMTpplYemw/exec';
+const URL_AVAL   = 'https://script.google.com/macros/s/AKfycbzWivfcXtXGKbQ7aeJkfSrcUXuo0GPhHgaar870lsQ2aY7VKt4lWoUS-ykngkKQGRVdXQ/exec'; // Tempo de Avaliação (implantação de 21/12/2026)
 
 // ── TAB ORDER (drag & drop) ───────────────────────────────────────────────────
 (function initTabOrder() {
@@ -861,6 +861,13 @@ try { _lsRm('v1_vendas'); } catch(e){}
 // Se você salvar outra em ⚙, ela passa a valer e AGORA PERSISTE entre F5.
 // (antes um _lsRm apagava o que era salvo a cada boot: "arrumei ontem, hoje voltou")
 // Para voltar ao padrão, use o ✕ ao lado do campo em ⚙.
+// Quem salvou uma URL antiga do Tempo de Avaliação em ⚙ passa para a nova automaticamente.
+// Uma URL diferente destas (personalizada) continua valendo.
+(function(){
+  const antigas=['AKfycbxa7uc4ghRLWc8zQeq3ai8GblhH434BLYUxKyrDhXyDLkZXKJJ2tSFYOYchhMTpplYemw',
+                 'AKfycbyZFbIpc-yu7MLWYDttVYi96f2r8vvMAxHjAh0yDN45EgYF9q0mlo8V36PSV-T4uJazUw'];
+  try{ const v=_ls('v1_aval',''); if(v && antigas.some(a=>v.indexOf(a)>=0)) _lsSet('v1_aval', URL_AVAL); }catch(e){}
+})();
 let API_AVAL    = _ls('v1_aval', URL_AVAL);
 let API_ESTOQUE = _ls('v1_estoque', 'https://script.google.com/macros/s/AKfycbzO8yYahoKvXi4LjVFOGzDciDkO2EDmqu605nuHmfdFZkswSLSrnJcm7MaLotbK5s-J/exec');
 let API_BACKCUSTO = _ls('v1_backcusto', 'https://script.google.com/macros/s/AKfycbyAzcotkcj1pwu_ZnvKN8-lNUjYYyaZmei3yy-fhGxtr8YTZQ7NZSZf5Aa403KO0Mk0/exec');
