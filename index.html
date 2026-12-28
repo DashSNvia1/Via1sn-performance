@@ -7578,7 +7578,7 @@ function loadAval2Sheet(name){
       km: +r['KM']||0,                             // coluna AB
       anoFab: _av2NumOrNull(_av2Pick(r,['AnoFab','Ano Fabricacao','Ano de Fabricacao','AnoFab.','ANO FAB'])),
       anoModelo: _av2NumOrNull(_av2Pick(r,['AnoModelo','Ano Modelo','ANO MOD'])),
-      gasto: _av2NumOrNull(_av2Pick(r,['GastoPrevisto','Gasto Previsto','Gasto','ValorGasto'])),
+      gasto: _av2NumOrNull(_av2Pick(r,['GastoPrev','GastoPrevisto','Gasto Previsto','Gasto Prev','Gasto','ValorGasto'])),
       versao: String(_av2Pick(r,['Versao','Versão','Version'])||'').trim().toUpperCase()
     })).filter(r=>r.loja!=='(sem loja)' || r.placa || r.marca!=='(sem marca)');
 
@@ -8084,6 +8084,9 @@ function _av2DrillHtml(nome){
 // Antes o ano era fixo em 2026: a partir de jan/2027 todo carro ficaria 1 ano mais novo e o km/ano inflado.
 // Pendências não inventadas: Commander, km/ano>25.999, garantia/cravado (mesa rebaixa p/ B),
 // ano fabricação/gasto ausentes na API. Nesses casos marca pendência e não força erro definitivo.
+// A base ainda traz classificação na escala antiga (A–E). A regra nova só tem A, B e C:
+// D e E informados contam como C ("acima disso") na comparação.
+function _av2ClassifABC(cl){ return (cl==='D'||cl==='E')?'C':cl; }
 function _av2CategoriaRegraNova(r){
   const pend=[]; const crit=[];
   const _mAno=String(r.data||'').match(/\b(20\d{2})\b/);
@@ -8134,7 +8137,7 @@ function _av2AuditTable(rowsFiltrados){
     const cl=String(r.classif||'').trim().toUpperCase();
     const regra=_av2CategoriaRegraNova(r);
     const calculavel=!!regra.categoria && !/ausente|acima de 25.999/.test(regra.pendencia);
-    const ehErro=calculavel && regra.categoria!==cl;
+    const ehErro=calculavel && regra.categoria!==_av2ClassifABC(cl);
     if(ehErro) P.erro++;
     if(!calculavel || regra.pendencia) P.pend++;
     // tally por avaliador (naquela praça)
@@ -8157,7 +8160,7 @@ function _av2AuditTable(rowsFiltrados){
     const cl=String(r.classif||'').trim().toUpperCase();
     const regra=_av2CategoriaRegraNova(r);
     const calculavel=!!regra.categoria && !/ausente|acima de 25.999/.test(regra.pendencia);
-    const ehErro=calculavel && regra.categoria!==cl;
+    const ehErro=calculavel && regra.categoria!==_av2ClassifABC(cl);
     if(!ehErro && !regra.pendencia) return; // erros + pendências da regra
     const e=r.estado||'(sem estado)';
     (window._av2AuditDrill[e]=window._av2AuditDrill[e]||[]).push({
@@ -8183,6 +8186,7 @@ function _av2AuditTable(rowsFiltrados){
       +'<td style="'+TD+';text-align:right;font-weight:700">'+_av2N(P.aval)+'</td>'
       +'<td style="'+TD+';text-align:right;font-weight:700;color:'+(destaque?'#fff':'#c62828')+'">'+_av2N(P.erro)+'</td>'
       +'<td style="'+TD+';text-align:right;font-weight:700;color:'+(destaque?'#fff':(pctErro>0.2?'#c62828':pctErro>0.1?'#c8921a':'#1a7a4c'))+'">'+_av2Pct1(pctErro)+'</td>'
+      +'<td style="'+TD+';text-align:right;color:'+(destaque?'#fff':'#b8860b')+'">'+_av2N(P.pend)+'</td>'
       +'<td style="'+TD+';text-align:right;font-weight:700">'+(pctMed>0?_av2Pct1(pctMed):'—')+'</td>'
       +'<td style="'+TD+';text-align:right">'+(P.somaVal>0?_av2RS(P.somaVal):'—')+'</td>'
       +'<td style="'+TD+';text-align:right">'+(ticket>0?_av2RS(ticket):'—')+'</td>'
@@ -8209,7 +8213,7 @@ function _av2AuditTable(rowsFiltrados){
     +arr.map(([e,P])=>fila(e,P,false)).join('')
     +fila('TOTAL ('+arr.length+' praças)',T,true)
     +'</tbody></table></div>'
-    +'<div style="font-size:10px;color:var(--muted);padding:6px 12px">Considera SHOWROOM e REPASSE. <b>Erro</b> = classificação informada diferente da categoria calculada pela regra nova (pior critério). <b>Pendências</b>: Commander, km/ano&gt;25.999, garantia/cravado da mesa e ano fabricação/gasto ausentes na API — não são forçados como erro definitivo.</div>'
+    +'<div style="font-size:10px;color:var(--muted);padding:6px 12px">Considera SHOWROOM e REPASSE. <b>Erro</b> = classificação informada diferente da categoria calculada pela regra nova (pior critério). D e E informados contam como C. <b>Pendências</b>: Commander, km/ano&gt;25.999, garantia/cravado da mesa e ano fabricação/gasto ausentes na API — não são forçados como erro definitivo.</div>'
     +'</div>';
   return h;
 }
