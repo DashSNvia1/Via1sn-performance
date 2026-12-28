@@ -7528,7 +7528,8 @@ function _av2AprendeEstado(rows){
 // aparecem nas abas normais e por isso não são aprendidas automaticamente. Extensível.
 const _AV2_ESTADO_SEED = {
   'JEEP RIO VERMELHO': 'BA',
-  'EUROVIA GEELY MADALENA': 'PE'   // Madalena = bairro do Recife
+  'EUROVIA GEELY MADALENA': 'PE',  // Madalena = bairro do Recife
+  'NISSAN EUROVIA CAXANGA': 'PE'   // base de avaliações manda esta loja sem Estado
 };
 function _av2InfereEstado(loja, mapa){
   const k=_av2NormLoja(loja); if(!k) return null;
@@ -8079,14 +8080,12 @@ function _av2DrillHtml(nome){
 // ── Auditoria Classificação × Regra nova (vigente 05/12/2026) ──
 // Categoria pelo PIOR critério: A idade≤7 (fab.2019+), km/ano≤10.999, gasto≤R$1.500, paga 79–80%;
 // B idade≤10 (fab.2016+), km/ano 11.000–15.999, gasto≤R$3.000, paga 77–78%;
-// C idade>10, km/ano 16.000–25.999, gasto>R$3.000, paga 75–76%.
+// C acima dos limites de B (idade>10, km/ano>15.999 ou gasto>R$3.000), paga 75–76%.
+// Só SHOWROOM e só até C: a definição de repasse está em revisão (28/12/2026) e fica fora desta auditoria.
 // Km/ano = km ÷ idade; idade = ano da avaliação − ano fabricação (ano corrente se a data faltar); carro do ano (idade 0) conta 1.
 // Antes o ano era fixo em 2026: a partir de jan/2027 todo carro ficaria 1 ano mais novo e o km/ano inflado.
 // Pendências não inventadas: Commander, km/ano>25.999, garantia/cravado (mesa rebaixa p/ B),
 // ano fabricação/gasto ausentes na API. Nesses casos marca pendência e não força erro definitivo.
-// A base ainda traz classificação na escala antiga (A–E). A regra nova só tem A, B e C:
-// D e E informados contam como C ("acima disso") na comparação.
-function _av2ClassifABC(cl){ return (cl==='D'||cl==='E')?'C':cl; }
 function _av2CategoriaRegraNova(r){
   const pend=[]; const crit=[];
   const _mAno=String(r.data||'').match(/\b(20\d{2})\b/);
@@ -8097,7 +8096,7 @@ function _av2CategoriaRegraNova(r){
   else pend.push('ano fabricação ausente');
   if(idade && r.km>=0){ kmAno=r.km/idade;
     if(kmAno<=10999) crit.push('A'); else if(kmAno<=15999) crit.push('B');
-    else if(kmAno<=25999) crit.push('C'); else { crit.push('C'); pend.push('km/ano acima de 25.999 — regra não define'); }
+    else crit.push('C');
   } else if(!idade) pend.push('km/ano sem idade');
   if(r.gasto!=null && r.gasto>=0) crit.push(r.gasto<=1500?'A':r.gasto<=3000?'B':'C');
   else pend.push('gasto previsto ausente');
@@ -8122,9 +8121,9 @@ function _av2CategoriaRegraNova(r){
 }
 function _av2AuditTable(rowsFiltrados){
   const rows=rowsFiltrados.filter(r=>{
-    const f=String(r.finalidade||''); if(!(f.includes('SHOWROOM')||f.includes('REPASSE'))) return false;
+    const f=String(r.finalidade||''); if(!f.includes('SHOWROOM')) return false;   // só showroom
     const cl=String(r.classif||'').trim().toUpperCase();
-    return cl==='A'||cl==='B'||cl==='C'||cl==='D'||cl==='E';   // audita A a E
+    return cl==='A'||cl==='B'||cl==='C';   // só até a categoria C
   });
   if(!rows.length) return '';
   const porEstado={};
@@ -8136,8 +8135,8 @@ function _av2AuditTable(rowsFiltrados){
     P.aval++;
     const cl=String(r.classif||'').trim().toUpperCase();
     const regra=_av2CategoriaRegraNova(r);
-    const calculavel=!!regra.categoria && !/ausente|acima de 25.999/.test(regra.pendencia);
-    const ehErro=calculavel && regra.categoria!==_av2ClassifABC(cl);
+    const calculavel=!!regra.categoria && !/ausente/.test(regra.pendencia);
+    const ehErro=calculavel && regra.categoria!==cl;
     if(ehErro) P.erro++;
     if(!calculavel || regra.pendencia) P.pend++;
     // tally por avaliador (naquela praça)
@@ -8159,8 +8158,8 @@ function _av2AuditTable(rowsFiltrados){
   rows.forEach(r=>{
     const cl=String(r.classif||'').trim().toUpperCase();
     const regra=_av2CategoriaRegraNova(r);
-    const calculavel=!!regra.categoria && !/ausente|acima de 25.999/.test(regra.pendencia);
-    const ehErro=calculavel && regra.categoria!==_av2ClassifABC(cl);
+    const calculavel=!!regra.categoria && !/ausente/.test(regra.pendencia);
+    const ehErro=calculavel && regra.categoria!==cl;
     if(!ehErro && !regra.pendencia) return; // erros + pendências da regra
     const e=r.estado||'(sem estado)';
     (window._av2AuditDrill[e]=window._av2AuditDrill[e]||[]).push({
@@ -8195,8 +8194,8 @@ function _av2AuditTable(rowsFiltrados){
   };
   let h='<div style="border:1px solid var(--border);border-radius:3px;overflow:hidden">'
     +'<div style="background:#5a1a1a;color:#fff;padding:8px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">'
-      +'<span>Auditoria Classificação × Regra Nova — SHOWROOM + REPASSE</span>'
-      +'<span style="font-weight:400;text-transform:none;font-size:10px;opacity:.85">05/12/2026 · pior critério · A até 7 anos, km/ano≤10.999, gasto≤1.500 · B até 10 anos, km/ano≤15.999, gasto≤3.000 · C acima disso</span>'
+      +'<span>Auditoria Classificação × Regra Nova — SHOWROOM</span>'
+      +'<span style="font-weight:400;text-transform:none;font-size:10px;opacity:.85">05/12/2026 · pior critério · A até 7 anos, km/ano≤10.999, gasto≤1.500 · B até 10 anos, km/ano≤15.999, gasto≤3.000 · C acima disso · repasse fora desta análise</span>'
       +'<button onclick="exportAv2Audit()" style="margin-left:auto;background:#1a7a4c;border:none;color:#fff;border-radius:3px;padding:4px 12px;font-size:10px;font-weight:700;cursor:pointer;text-transform:none">⬇ Excel (abas por praça)</button>'
       +'<span style="font-weight:400;text-transform:none;font-size:10px;opacity:.6">clique numa praça para ver erros e pendências</span>'
     +'</div>'
@@ -8213,7 +8212,7 @@ function _av2AuditTable(rowsFiltrados){
     +arr.map(([e,P])=>fila(e,P,false)).join('')
     +fila('TOTAL ('+arr.length+' praças)',T,true)
     +'</tbody></table></div>'
-    +'<div style="font-size:10px;color:var(--muted);padding:6px 12px">Considera SHOWROOM e REPASSE. <b>Erro</b> = classificação informada diferente da categoria calculada pela regra nova (pior critério). D e E informados contam como C. <b>Pendências</b>: Commander, km/ano&gt;25.999, garantia/cravado da mesa e ano fabricação/gasto ausentes na API — não são forçados como erro definitivo.</div>'
+    +'<div style="font-size:10px;color:var(--muted);padding:6px 12px">Considera só SHOWROOM classificado como A, B ou C. <b>Erro</b> = classificação informada diferente da categoria calculada pela regra nova (pior critério). Repasse fica fora até a definição ser revisada. <b>Pendências</b>: Commander e ano de fabricação/gasto ausentes — não viram erro.</div>'
     +'</div>';
   return h;
 }
