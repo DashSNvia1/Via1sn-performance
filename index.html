@@ -2989,7 +2989,7 @@ function sBadge(v){const n=parseFloat(v)||0;if(n<=0.25)return'<span class="badge
 // ── AVAL LOAD ─────────────────────────────────────────────────────────────────
 async function loadAval() {
   if(!API_AVAL) {
-    document.getElementById('avalBody').innerHTML='<div style="padding:2rem;color:var(--red);font-size:13px"> Configure a URL de Avaliação em ️</div>';
+    document.getElementById('avalBody').innerHTML='<div style="padding:2rem;color:var(--red);font-size:13px"> Configure a URL de Avaliação em </div>';
     return;
   }
   document.getElementById('loadingAval').style.display='block';
@@ -7466,18 +7466,6 @@ function toggleBpLoja(rid){
 // ── AVALIAÇÕES (Mix gerencial) ───────────────────────────────────────────────
 let _av2Rows = [];
 let _av2Sheet = '';
-// ── Auditoria % pago × mercado: médias praticadas pelo mercado (SR e RP) e tolerância, salvas por mês ──
-function _av2MercGet(tipo){ // tipo: 'SR' | 'RP' | 'TOL'
-  const k='av2Merc_'+tipo+'_'+(_av2Sheet||'');
-  const d = tipo==='TOL' ? '1.3' : '';
-  const v=_ls(k,d); const n=parseFloat(String(v).replace(',','.'));
-  return isNaN(n)?(tipo==='TOL'?1.3:0):n;
-}
-function setAv2Merc(tipo,valor){
-  const n=parseFloat(String(valor).replace(',','.'));
-  _lsSet('av2Merc_'+tipo+'_'+(_av2Sheet||''), (!isNaN(n)&&n>0)?String(n):'');
-  renderAval2Content();
-}
 const _AV2_DIMS = [
   ['estado','Estado'], ['loja','Loja'], ['tipo','Tipo de Avaliação'], ['status','Status'],
   ['vendedor','Vendedor'], ['avaliador','Avaliador'], ['marca','Marca'], ['modelo','Modelo'],
@@ -7552,6 +7540,20 @@ function _av2InfereEstado(loja, mapa){
   return hit?combinado[hit]:null;
 }
 
+
+// Campos da regra nova (05/12/2026): aceita variações de nome vindas da API/planilha.
+function _av2Pick(r,names){
+  const norm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  const wanted=names.map(norm);
+  for(const k of Object.keys(r||{})){ if(wanted.includes(norm(k)) && r[k]!=='' && r[k]!=null) return r[k]; }
+  return '';
+}
+function _av2NumOrNull(v){
+  if(v===''||v==null) return null;
+  const n=typeof v==='number'?v:parseFloat(String(v).replace(/\./g,'').replace(',','.').replace(/[^0-9.\-]/g,''));
+  return isNaN(n)?null:n;
+}
+
 function loadAval2Sheet(name){
   const body=document.getElementById('aval2-body');
   body.innerHTML='<div style="padding:2rem;text-align:center;color:var(--muted)"><div class="spin2" style="margin:0 auto 8px"></div>Carregando avaliações...</div>';
@@ -7573,7 +7575,11 @@ function loadAval2Sheet(name){
       data: String(r['DataCriacao']||'').trim(),   // coluna E — referência do mês
       valorAval: +r['ValorAval']||0,               // coluna U
       fipe: +r['FIPE']||0,                         // coluna AE
-      km: +r['KM']||0                              // coluna AB
+      km: +r['KM']||0,                             // coluna AB
+      anoFab: _av2NumOrNull(_av2Pick(r,['AnoFab','Ano Fabricacao','Ano de Fabricacao','AnoFab.','ANO FAB'])),
+      anoModelo: _av2NumOrNull(_av2Pick(r,['AnoModelo','Ano Modelo','ANO MOD'])),
+      gasto: _av2NumOrNull(_av2Pick(r,['GastoPrevisto','Gasto Previsto','Gasto','ValorGasto'])),
+      versao: String(_av2Pick(r,['Versao','Versão','Version'])||'').trim().toUpperCase()
     })).filter(r=>r.loja!=='(sem loja)' || r.placa || r.marca!=='(sem marca)');
 
     // aprende loja→estado das linhas que têm estado e infere para as que não têm (abas de oficina)
@@ -7864,7 +7870,6 @@ function renderAval2Shell(){
     '<div id="av2-dup" style="margin-bottom:20px"></div>'+
     '<div id="av2-praca" style="margin-bottom:20px"></div>'+
     '<div id="av2-audit" style="margin-bottom:20px"></div>'+
-    '<div id="av2-mercado" style="margin-bottom:20px"></div>'+
     '<div id="av2-mix" style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:0"></div>'+
     '<div id="av2-mixdrill" style="margin:0 0 20px"></div>'+
     '<div id="av2-rank" style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:0"></div>'+
@@ -8071,15 +8076,46 @@ function _av2DrillHtml(nome){
   return h;
 }
 
-// ── Auditoria Classificação A/B/C/D/E × KM ──
-// Regra: A 0–20.000 | B 20.001–40.000 | C 40.001–60.000 | D 60.001–150.000 | E acima de 150.000.
-// Erro = classif informada não bate com a faixa de KM. Considera SHOWROOM + REPASSE e valores válidos.
-function _av2FaixaKm(km){
-  if(km<=20000) return 'A';
-  if(km<=40000) return 'B';
-  if(km<=60000) return 'C';
-  if(km<=150000) return 'D';
-  return 'E'; // acima de 150 mil km
+// ── Auditoria Classificação × Regra nova (vigente 05/12/2026) ──
+// Categoria pelo PIOR critério: A idade≤7 (fab.2019+), km/ano≤10.999, gasto≤R$1.500, paga 79–80%;
+// B idade≤10 (fab.2016+), km/ano 11.000–15.999, gasto≤R$3.000, paga 77–78%;
+// C idade>10, km/ano 16.000–25.999, gasto>R$3.000, paga 75–76%.
+// Km/ano = km ÷ idade; idade = ano da avaliação − ano fabricação (ano corrente se a data faltar); carro do ano (idade 0) conta 1.
+// Antes o ano era fixo em 2026: a partir de jan/2027 todo carro ficaria 1 ano mais novo e o km/ano inflado.
+// Pendências não inventadas: Commander, km/ano>25.999, garantia/cravado (mesa rebaixa p/ B),
+// ano fabricação/gasto ausentes na API. Nesses casos marca pendência e não força erro definitivo.
+function _av2CategoriaRegraNova(r){
+  const pend=[]; const crit=[];
+  const _mAno=String(r.data||'').match(/\b(20\d{2})\b/);
+  const anoRef=_mAno?+_mAno[1]:new Date().getFullYear();
+  const anoFab=(r.anoFab>=1900&&r.anoFab<=anoRef+1)?Math.round(r.anoFab):null;
+  let idade=null, kmAno=null;
+  if(anoFab){ idade=Math.max(1,anoRef-anoFab); crit.push(idade<=7?'A':idade<=10?'B':'C'); }
+  else pend.push('ano fabricação ausente');
+  if(idade && r.km>=0){ kmAno=r.km/idade;
+    if(kmAno<=10999) crit.push('A'); else if(kmAno<=15999) crit.push('B');
+    else if(kmAno<=25999) crit.push('C'); else { crit.push('C'); pend.push('km/ano acima de 25.999 — regra não define'); }
+  } else if(!idade) pend.push('km/ano sem idade');
+  if(r.gasto!=null && r.gasto>=0) crit.push(r.gasto<=1500?'A':r.gasto<=3000?'B':'C');
+  else pend.push('gasto previsto ausente');
+  const ordem={A:1,B:2,C:3};
+  const categoria=crit.length?crit.sort((a,b)=>ordem[b]-ordem[a])[0]:null;
+  const texto=((r.marca||'')+' '+(r.modelo||'')+' '+(r.versao||'')).toUpperCase();
+  const isCompass=/COMPASS/.test(texto), isRenegade=/RENEGADE/.test(texto), isCommander=/COMMANDER/.test(texto);
+  if(isCommander) pend.push('Commander — máxima não definida na regra de 05/12');
+  let paga=categoria==='A'?'79–80%':categoria==='B'?'77–78%':categoria==='C'?'75–76%':'—';
+  if(categoria && isCompass){
+    const sport=/SPORT/.test(texto), motor20=/(^|[^0-9])2[.,]0([^0-9]|$)/.test(texto);
+    if(categoria==='A') paga='máx. '+(sport?'76%':'74%')+' (Compass)';
+    else if(categoria==='B') paga='máx. '+(sport?'76%':'72%')+' (Compass)';
+    else paga=motor20?'REPASSE (Compass C 2.0)':'70% sem garantia / 72% com garantia (Compass C)';
+  } else if(categoria && isRenegade){
+    if(categoria==='A') paga='máx. '+((r.fipe>0&&r.fipe<=100000)?'76%':'74%')+' (Renegade)';
+    else if(categoria==='B') paga='máx. '+((r.fipe>0&&r.fipe<=100000)?'76%':'72%')+' (Renegade)';
+    else paga='70% sem garantia / 72% com garantia (Renegade C)';
+  }
+  // garantia/cravado não vem na base: mesa pode rebaixar A p/ B (nota no rodapé, sem inflar pendências)
+  return {categoria,idade,kmAno,anoFab,gasto:r.gasto,paga,pendencia:[...new Set(pend)].join('; ')};
 }
 function _av2AuditTable(rowsFiltrados){
   const rows=rowsFiltrados.filter(r=>{
@@ -8092,14 +8128,15 @@ function _av2AuditTable(rowsFiltrados){
   window._av2AuditAval={}; // {estado:{avaliador:{aval,erro}}} para o quadrante do Excel
   rows.forEach(r=>{
     const e=r.estado||'(sem estado)';
-    if(!porEstado[e]) porEstado[e]={aval:0,erro:0,somaPct:0,nPct:0,somaVal:0,nVal:0};
+    if(!porEstado[e]) porEstado[e]={aval:0,erro:0,pend:0,somaPct:0,nPct:0,somaVal:0,nVal:0};
     const P=porEstado[e];
     P.aval++;
     const cl=String(r.classif||'').trim().toUpperCase();
-    const faixa=_av2FaixaKm(r.km||0);
-    // erro: a faixa de KM é diferente da classificação informada
-    const ehErro=(faixa!==cl);
+    const regra=_av2CategoriaRegraNova(r);
+    const calculavel=!!regra.categoria && !/ausente|acima de 25.999/.test(regra.pendencia);
+    const ehErro=calculavel && regra.categoria!==cl;
     if(ehErro) P.erro++;
+    if(!calculavel || regra.pendencia) P.pend++;
     // tally por avaliador (naquela praça)
     const avl=(String(r.avaliador||'').trim())||'—';
     const AA=(window._av2AuditAval[e]=window._av2AuditAval[e]||{});
@@ -8111,20 +8148,23 @@ function _av2AuditTable(rowsFiltrados){
     }
   });
   const arr=Object.entries(porEstado).sort((a,b)=>b[1].aval-a[1].aval);
-  const T={aval:0,erro:0,somaPct:0,nPct:0,somaVal:0,nVal:0};
-  arr.forEach(([,P])=>{T.aval+=P.aval;T.erro+=P.erro;T.somaPct+=P.somaPct;T.nPct+=P.nPct;T.somaVal+=P.somaVal;T.nVal+=P.nVal;});
+  const T={aval:0,erro:0,pend:0,somaPct:0,nPct:0,somaVal:0,nVal:0};
+  arr.forEach(([,P])=>{T.aval+=P.aval;T.erro+=P.erro;T.pend+=P.pend;T.somaPct+=P.somaPct;T.nPct+=P.nPct;T.somaVal+=P.somaVal;T.nVal+=P.nVal;});
 
   // guarda as placas com ERRO por praça (drill)
   window._av2AuditDrill={};
   rows.forEach(r=>{
     const cl=String(r.classif||'').trim().toUpperCase();
-    const faixa=_av2FaixaKm(r.km||0);
-    if(faixa===cl) return; // só erros
+    const regra=_av2CategoriaRegraNova(r);
+    const calculavel=!!regra.categoria && !/ausente|acima de 25.999/.test(regra.pendencia);
+    const ehErro=calculavel && regra.categoria!==cl;
+    if(!ehErro && !regra.pendencia) return; // erros + pendências da regra
     const e=r.estado||'(sem estado)';
     (window._av2AuditDrill[e]=window._av2AuditDrill[e]||[]).push({
       placa:r.placa||'—', modelo:r.modelo||'—', classif:cl,
-      km:r.km||0, faixaEsperada:faixa, loja:r.loja||'—',
-      avaliador:r.avaliador||'—',
+      km:r.km||0, faixaEsperada:regra.categoria||'—', loja:r.loja||'—',
+      avaliador:r.avaliador||'—', anoFab:regra.anoFab||'', kmAno:regra.kmAno||0,
+      gasto:(regra.gasto==null?'':regra.gasto), paga:regra.paga, pendencia:regra.pendencia,
       pct:(r.fipe>0&&(r.valorAval/r.fipe)<=3)?(r.valorAval/r.fipe):0, valorAval:r.valorAval
     });
   });
@@ -8147,20 +8187,21 @@ function _av2AuditTable(rowsFiltrados){
       +'<td style="'+TD+';text-align:right">'+(P.somaVal>0?_av2RS(P.somaVal):'—')+'</td>'
       +'<td style="'+TD+';text-align:right">'+(ticket>0?_av2RS(ticket):'—')+'</td>'
       +'</tr>'
-      +(!destaque?'<tr id="av2auddrill_'+_av2Slug(nome)+'" style="display:none"><td colspan="7" style="padding:0;background:#fdf4f4"></td></tr>':'');
+      +(!destaque?'<tr id="av2auddrill_'+_av2Slug(nome)+'" style="display:none"><td colspan="8" style="padding:0;background:#fdf4f4"></td></tr>':'');
   };
   let h='<div style="border:1px solid var(--border);border-radius:3px;overflow:hidden">'
     +'<div style="background:#5a1a1a;color:#fff;padding:8px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">'
-      +'<span>Auditoria Classificação × KM — SHOWROOM + REPASSE</span>'
-      +'<span style="font-weight:400;text-transform:none;font-size:10px;opacity:.85">A ≤ 20.000 km · B 20.001–40.000 · C 40.001–60.000 · D 60.001–150.000 · E acima de 150.000</span>'
+      +'<span>Auditoria Classificação × Regra Nova — SHOWROOM + REPASSE</span>'
+      +'<span style="font-weight:400;text-transform:none;font-size:10px;opacity:.85">05/12/2026 · pior critério · A até 7 anos, km/ano≤10.999, gasto≤1.500 · B até 10 anos, km/ano≤15.999, gasto≤3.000 · C acima disso</span>'
       +'<button onclick="exportAv2Audit()" style="margin-left:auto;background:#1a7a4c;border:none;color:#fff;border-radius:3px;padding:4px 12px;font-size:10px;font-weight:700;cursor:pointer;text-transform:none">⬇ Excel (abas por praça)</button>'
-      +'<span style="font-weight:400;text-transform:none;font-size:10px;opacity:.6">clique numa praça para ver as placas com erro</span>'
+      +'<span style="font-weight:400;text-transform:none;font-size:10px;opacity:.6">clique numa praça para ver erros e pendências</span>'
     +'</div>'
     +'<div class="tbl-wrap"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr>'
       +'<th style="'+TH+';text-align:left">Praça</th>'
       +'<th style="'+TH+';text-align:right">Avaliações</th>'
       +'<th style="'+TH+';text-align:right">Qtd Erro</th>'
       +'<th style="'+TH+';text-align:right">% Erro</th>'
+      +'<th style="'+TH+';text-align:right">Pendências</th>'
       +'<th style="'+TH+';text-align:right">%Pago Médio</th>'
       +'<th style="'+TH+';text-align:right">Valor Avaliado (R$)</th>'
       +'<th style="'+TH+';text-align:right">Ticket Médio (R$)</th>'
@@ -8168,7 +8209,7 @@ function _av2AuditTable(rowsFiltrados){
     +arr.map(([e,P])=>fila(e,P,false)).join('')
     +fila('TOTAL ('+arr.length+' praças)',T,true)
     +'</tbody></table></div>'
-    +'<div style="font-size:10px;color:var(--muted);padding:6px 12px">Considera SHOWROOM e REPASSE com classificação A, B, C, D ou E. <b>Erro</b> = a faixa de KM do veículo não corresponde à classificação informada.</div>'
+    +'<div style="font-size:10px;color:var(--muted);padding:6px 12px">Considera SHOWROOM e REPASSE. <b>Erro</b> = classificação informada diferente da categoria calculada pela regra nova (pior critério). <b>Pendências</b>: Commander, km/ano&gt;25.999, garantia/cravado da mesa e ano fabricação/gasto ausentes na API — não são forçados como erro definitivo.</div>'
     +'</div>';
   return h;
 }
@@ -8203,17 +8244,22 @@ function _av2AuditDrillHtml(nome){
   const th=(rot,campo,al)=>'<th style="'+TH+';text-align:'+al+'" onclick="sortAv2Audit(\''+String(nome).replace(/'/g,"\\'")+'\',\''+campo+'\')">'+rot+arrow(campo)+'</th>';
   let h='<div style="padding:8px 14px;overflow-x:auto"><table style="width:100%;border-collapse:collapse;background:#fff;border:1px solid #e6cccc"><thead><tr>'
     +th('Placa','placa','left')+th('Modelo','modelo','left')+th('Classif. Informada','classif','center')
-    +th('KM','km','right')+th('Faixa Esperada (p/ KM)','faixaEsperada','center')+th('% Pago','pct','right')+th('Avaliador','avaliador','left')+th('Loja','loja','left')
+    +th('Ano Fab.','anoFab','center')+th('KM','km','right')+th('KM/Ano','kmAno','right')+th('Gasto Prev.','gasto','right')+th('Categoria Calculada','faixaEsperada','center')+th('Paga Regra','paga','left')+th('% Pago','pct','right')+th('Pendência','pendencia','left')+th('Avaliador','avaliador','left')+th('Loja','loja','left')
     +'</tr></thead><tbody>';
-  if(!list.length){ h+='<tr><td colspan="8" style="'+TD+';color:var(--muted)">Nenhum erro nesta praça.</td></tr>'; }
+  if(!list.length){ h+='<tr><td colspan="14" style="'+TD+';color:var(--muted)">Nenhum erro ou pendência nesta praça.</td></tr>'; }
   list.forEach((r,i)=>{
     h+='<tr style="background:'+(i%2===0?'#fff':'#fdf6f6')+'">'
       +'<td style="'+TD+';font-weight:700">'+r.placa+'</td>'
       +'<td style="'+TD+'">'+r.modelo+'</td>'
       +'<td style="'+TD+';text-align:center;font-weight:700;color:#c62828">'+r.classif+'</td>'
+      +'<td style="'+TD+';text-align:center">'+(r.anoFab||'—')+'</td>'
       +'<td style="'+TD+';text-align:right">'+(r.km>0?_av2N(r.km)+' km':'—')+'</td>'
+      +'<td style="'+TD+';text-align:right">'+(r.kmAno>0?_av2N(Math.round(r.kmAno)):'—')+'</td>'
+      +'<td style="'+TD+';text-align:right">'+(r.gasto!==''&&r.gasto!=null?_av2RS(r.gasto):'—')+'</td>'
       +'<td style="'+TD+';text-align:center;font-weight:700;color:#1a7a4c">'+r.faixaEsperada+'</td>'
+      +'<td style="'+TD+'">'+(r.paga||'—')+'</td>'
       +'<td style="'+TD+';text-align:right">'+(r.pct>0?_av2Pct1(r.pct):'—')+'</td>'
+      +'<td style="'+TD+';color:#b8860b">'+(r.pendencia||'—')+'</td>'
       +'<td style="'+TD+'">'+r.avaliador+'</td>'
       +'<td style="'+TD+'">'+r.loja+'</td>'
       +'</tr>';
@@ -8307,7 +8353,7 @@ function exportAv2Faixa(){
   const faixa=Math.round(_av2LimMin*100)+'-'+Math.round(_av2LimMax*100);
   _av2DownloadXlsxFreezeA(wb, 'auditoria_faixa_pago_'+faixa+'pct_'+(_av2Sheet||'aba').replace(/[^a-zA-Z0-9]/g,'_')+'.xlsx');
 }
-// Auditoria Classificação × KM — placas com erro, uma aba por praça
+// Auditoria Classificação × Regra Nova — erros e pendências, uma aba por praça
 // insere, à direita dos dados (a partir da coluna startCol), um quadrante:
 // Avaliador · Avaliações · Qtd Erro · % Erro — para o estado informado
 function _av2AddAvaliadorQuadrant(ws, estado, startCol){
@@ -8359,153 +8405,24 @@ function exportAv2Audit(){
   if(typeof XLSX==='undefined'){ alert('Componente de Excel não carregado. Recarregue a página.'); return; }
   const drill=window._av2AuditDrill||{};
   const estados=Object.keys(drill);
-  if(!estados.length){ alert('Nenhum erro de Classificação × KM para exportar na base filtrada.'); return; }
+  if(!estados.length){ alert('Nenhum erro ou pendência da regra nova para exportar na base filtrada.'); return; }
   const wb=XLSX.utils.book_new();
-  const headers=['Placa','Modelo','Classif. Informada','KM','Faixa Esperada (p/ KM)','% Pago','Valor Aval.','Avaliador','Loja','OBS'];
-  const fmt={3:'#,##0',5:'0.0%',6:'"R$" #,##0'};
+  const headers=['Placa','Modelo','Classif. Informada','Ano Fab.','KM','KM/Ano','Gasto Previsto','Categoria Calculada','Paga Regra','% Pago','Valor Aval.','Pendência','Avaliador','Loja','OBS'];
+  const fmt={4:'#,##0',5:'#,##0',6:'"R$" #,##0',9:'0.0%',10:'"R$" #,##0'};
   const colStyle={
     2:{font:{color:{rgb:'C00000'},bold:true},alignment:{horizontal:'center'}}, // Classif. Informada vermelho negrito
-    4:{font:{color:{rgb:'1A7A4C'},bold:true},alignment:{horizontal:'center'}}  // Faixa Esperada verde negrito
+    7:{font:{color:{rgb:'1A7A4C'},bold:true},alignment:{horizontal:'center'}}  // Categoria Calculada verde negrito
   };
   _av2OrdenaEstados(estados).forEach(e=>{
     const list=(drill[e]||[]).slice().sort((a,b)=>(b.km||0)-(a.km||0));
-    const rows=list.map(r=>[r.placa||'—', r.modelo||'—', r.classif||'—', r.km||0, r.faixaEsperada||'—', (r.pct||0), r.valorAval||0, r.avaliador||'—', r.loja||'—', '']);
+    const rows=list.map(r=>[r.placa||'—', r.modelo||'—', r.classif||'—', r.anoFab||'', r.km||0, Math.round(r.kmAno||0), (r.gasto===''?'':r.gasto), r.faixaEsperada||'—', r.paga||'—', (r.pct||0), r.valorAval||0, r.pendencia||'', r.avaliador||'—', r.loja||'—', '']);
     const ws=_av2MakeSheet(headers, rows, {fmt:fmt, colStyle:colStyle});
-    _av2AddAvaliadorQuadrant(ws, e, 11); // quadrante a partir da coluna L (deixa K de gap)
+    _av2AddAvaliadorQuadrant(ws, e, 16); // quadrante após dados (deixa uma coluna de gap)
     XLSX.utils.book_append_sheet(wb, ws, _av2XlsSheetName(e));
   });
-  _av2DownloadXlsxFreezeA(wb, 'auditoria_classif_km_'+(_av2Sheet||'aba').replace(/[^a-zA-Z0-9]/g,'_')+'.xlsx');
+  _av2DownloadXlsxFreezeA(wb, 'auditoria_classif_regra_nova_'+(_av2Sheet||'aba').replace(/[^a-zA-Z0-9]/g,'_')+'.xlsx');
 }
 
-
-// ── Auditoria % pago × mercado ──
-// classifica uma avaliação vs a média de mercado da sua finalidade (SR/RP), com tolerância ±tol pp
-function _av2MercClassify(r, mSR, mRP, tol){
-  if(!(r.valorAval>=1000 && r.valorAval<=2000000)) return null;
-  if(!(r.fipe>0)) return null;
-  const pct=r.valorAval/r.fipe; if(pct>3) return null;
-  const isSR=String(r.finalidade).indexOf('SHOWROOM')>=0;
-  const isRP=String(r.finalidade).indexOf('REPASSE')>=0;
-  if(!isSR && !isRP) return null;
-  const merc=isSR?mSR:mRP; if(!(merc>0)) return null;
-  const p100=pct*100;
-  let cls; if(p100>merc+tol) cls='acima'; else if(p100<merc-tol) cls='abaixo'; else cls='linha';
-  return {p100, merc, cls, finalidade:isSR?'SHOWROOM':'REPASSE'};
-}
-const _AV2_CLS_LABEL={acima:'Acima do mercado', linha:'Em linha', abaixo:'Abaixo do mercado'};
-function _av2MercadoTable(rows){
-  const mSR=_av2MercGet('SR'), mRP=_av2MercGet('RP'), tol=_av2MercGet('TOL');
-  window._av2MercDrill={};
-  const porPraca={}; let X=0,Y=0,Z=0,N=0;
-  rows.forEach(r=>{
-    const c=_av2MercClassify(r,mSR,mRP,tol); if(!c) return;
-    N++; if(c.cls==='acima')X++; else if(c.cls==='linha')Y++; else Z++;
-    const e=r.estado||'(sem estado)';
-    if(!porPraca[e]) porPraca[e]={n:0,acima:0,linha:0,abaixo:0};
-    const P=porPraca[e]; P.n++; P[c.cls]++;
-    (window._av2MercDrill[e]=window._av2MercDrill[e]||[]).push({placa:r.placa,modelo:r.modelo,vendedor:r.vendedor,data:r.data,nossa:c.p100,mercado:c.merc,cls:c.cls,finalidade:c.finalidade});
-  });
-  window._av2MercTotais={X,Y,Z,N};
-  const pctf=v=>(v||0).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
-  const wrap='border:1px solid var(--border);border-radius:3px;overflow:hidden';
-  const head='background:#14343a;color:#fff;padding:8px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;display:flex;align-items:center;gap:10px;flex-wrap:wrap';
-  const inp=(tipo,val,ph)=>'<input type="number" step="0.1" min="0" max="300" value="'+(val>0?val:'')+'" placeholder="'+ph+'" onchange="setAv2Merc(\''+tipo+'\',this.value)" style="width:62px;border:1px solid #555;border-radius:3px;padding:2px 6px;font-size:11px;font-weight:700;text-align:center;background:#2a2a2a;color:#fff">';
-  let h='<div style="'+wrap+'">'
-    +'<div style="'+head+'">'
-      +'<span>Auditoria % Pago × Mercado</span>'
-      +'<span style="font-weight:400;text-transform:none;font-size:10px;opacity:.85">mercado SHOWROOM</span>'+inp('SR',mSR,'ex 80')
-      +'<span style="font-weight:400;text-transform:none;font-size:10px;opacity:.85">REPASSE</span>'+inp('RP',mRP,'ex 90')
-      +'<span style="font-weight:400;text-transform:none;font-size:10px;opacity:.85">tolerância ±</span>'+inp('TOL',tol,'1.3')+'<span style="font-weight:400;text-transform:none;font-size:10px;opacity:.85">pp</span>'
-      +'<button onclick="exportAv2Mercado(\'SHOWROOM\')" style="margin-left:auto;background:#1a7a4c;border:none;color:#fff;border-radius:3px;padding:4px 12px;font-size:10px;font-weight:700;cursor:pointer;text-transform:none">⬇ Excel SHOWROOM</button>'
-      +'<button onclick="exportAv2Mercado(\'REPASSE\')" style="background:#b8860b;border:none;color:#fff;border-radius:3px;padding:4px 12px;font-size:10px;font-weight:700;cursor:pointer;text-transform:none">⬇ Excel REPASSE</button>'
-    +'</div>';
-  if(!(mSR>0) && !(mRP>0)){
-    h+='<div style="padding:16px;color:var(--muted);font-size:12px">Informe a média de % pago praticada pelo mercado para SHOWROOM e REPASSE nos campos acima. A classificação é feita placa a placa: cada avaliação é comparada à média da sua finalidade, com tolerância de ±'+pctf(tol)+' pp.</div></div>';
-    return h;
-  }
-  if(!N){
-    h+='<div style="padding:16px;color:var(--muted);font-size:12px">Nenhuma avaliação classificável para os filtros/finalidades com média informada.</div></div>';
-    return h;
-  }
-  // três caixas de resultado
-  const card=(rot,val,tot,cor,bg)=>'<div style="flex:1;min-width:170px;background:'+bg+';border:1px solid var(--border);border-radius:3px;padding:.7rem 1.1rem;text-align:center">'
-    +'<p style="font-size:10px;color:var(--muted);margin:0 0 4px;text-transform:uppercase;letter-spacing:.5px;font-weight:600">'+rot+'</p>'
-    +'<p style="font-size:22px;font-weight:700;margin:0;color:'+cor+'">'+val+' <span style="font-size:13px">('+pctf(tot?100*val/tot:0)+'%)</span></p></div>';
-  h+='<div style="display:flex;gap:12px;padding:14px;flex-wrap:wrap">'
-    + card('Acima do mercado',X,N,'#1a7a4c','#eaf7ef')
-    + card('Em linha (±'+pctf(tol)+'pp)',Y,N,'#1f5fbf','#eaf1fb')
-    + card('Abaixo do mercado',Z,N,'#c62828','#fdecec')
-    +'</div>';
-  const maiorRot = (X>=Y&&X>=Z)?'Acima':(Y>=Z?'Em linha':'Abaixo');
-  h+='<div style="font-size:11px;color:var(--muted);padding:0 14px 8px">'+_av2N(N)+' avaliações classificadas (SHOWROOM + REPASSE, com FIPE, R$1 mil–2 mi). Concentração atual: <b>'+maiorRot+'</b>. Ideal: maioria em <b>Em linha</b> e <b>Abaixo</b> — pagar no mercado ou abaixo.</div>';
-  // tabela por praça
-  const TH='background:#14343a;color:#fff;padding:7px 10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap';
-  const TD='padding:6px 10px;font-size:11px;white-space:nowrap;border-bottom:1px solid #eceff5';
-  h+='<div class="tbl-wrap"><table style="width:100%;border-collapse:collapse"><thead><tr>'
-    +'<th style="'+TH+';text-align:left">Praça</th>'
-    +'<th style="'+TH+';text-align:right">Avaliações</th>'
-    +'<th style="'+TH+';text-align:right">Acima</th>'
-    +'<th style="'+TH+';text-align:right">Em linha</th>'
-    +'<th style="'+TH+';text-align:right">Abaixo</th>'
-    +'<th style="'+TH+';text-align:right">% Em linha</th>'
-    +'</tr></thead><tbody>';
-  _av2OrdenaEstados(Object.keys(porPraca)).forEach((e,i)=>{
-    const P=porPraca[e]; const bg=i%2?'#f6f8fc':'#fff';
-    h+='<tr style="background:'+bg+'">'
-      +'<td style="'+TD+';font-weight:700">'+e+'</td>'
-      +'<td style="'+TD+';text-align:right">'+_av2N(P.n)+'</td>'
-      +'<td style="'+TD+';text-align:right;color:#1a7a4c;font-weight:700">'+_av2N(P.acima)+'</td>'
-      +'<td style="'+TD+';text-align:right;color:#1f5fbf;font-weight:700">'+_av2N(P.linha)+'</td>'
-      +'<td style="'+TD+';text-align:right;color:#c62828;font-weight:700">'+_av2N(P.abaixo)+'</td>'
-      +'<td style="'+TD+';text-align:right">'+pctf(P.n?100*P.linha/P.n:0)+'%</td>'
-      +'</tr>';
-  });
-  h+='<tr style="background:#14343a;color:#fff;font-weight:700">'
-    +'<td style="'+TD+';color:#fff">TOTAL</td>'
-    +'<td style="'+TD+';text-align:right;color:#fff">'+_av2N(N)+'</td>'
-    +'<td style="'+TD+';text-align:right;color:#fff">'+_av2N(X)+'</td>'
-    +'<td style="'+TD+';text-align:right;color:#fff">'+_av2N(Y)+'</td>'
-    +'<td style="'+TD+';text-align:right;color:#fff">'+_av2N(Z)+'</td>'
-    +'<td style="'+TD+';text-align:right;color:#fff">'+pctf(N?100*Y/N:0)+'%</td>'
-    +'</tr>';
-  h+='</tbody></table></div>'
-    +'<div style="font-size:10px;color:var(--muted);padding:6px 12px">Acima = pago &gt; mercado + '+pctf(tol)+'pp · Em linha = dentro de ±'+pctf(tol)+'pp · Abaixo = pago &lt; mercado − '+pctf(tol)+'pp. Cada avaliação usa a média da sua finalidade (SHOWROOM ou REPASSE).</div></div>';
-  return h;
-}
-// Excel por praça: Placa, Modelo, PAGA Nossa, Paga Mercado, Classificação, OBS
-function _av2MercMakeSheet(headers, dataRows){
-  const aoa=[headers].concat(dataRows);
-  const ws=XLSX.utils.aoa_to_sheet(aoa);
-  const S_HDR={fill:{patternType:'solid',fgColor:{rgb:'000000'}},font:{color:{rgb:'FFFFFF'},bold:true},alignment:{horizontal:'center',vertical:'center'}};
-  const COLOR={'Acima do mercado':'1A7A4C','Em linha':'1F5FBF','Abaixo do mercado':'C00000'};
-  const nCols=headers.length, nRows=aoa.length;
-  for(let c=0;c<nCols;c++){ const ref=_av2ColLetter(c)+'1'; if(ws[ref]) ws[ref].s=Object.assign({},S_HDR); }
-  for(let r=1;r<nRows;r++){
-    [4,5].forEach(c=>{ const ref=_av2ColLetter(c)+(r+1); if(ws[ref]&&typeof ws[ref].v==='number'){ ws[ref].t='n'; ws[ref].z='0.0"%"'; ws[ref].s={alignment:{horizontal:'center'}}; } });
-    const ref6=_av2ColLetter(6)+(r+1);
-    if(ws[ref6]){ const col=COLOR[String(ws[ref6].v)]||'000000'; ws[ref6].s={font:{bold:true,color:{rgb:col}},alignment:{horizontal:'center'}}; }
-  }
-  ws['!cols']=[{wch:12},{wch:26},{wch:26},{wch:14},{wch:12},{wch:13},{wch:20},{wch:24}];
-  return ws;
-}
-function exportAv2Mercado(fin){
-  if(typeof XLSX==='undefined'){ alert('Componente de Excel não carregado. Recarregue a página.'); return; }
-  const drill=window._av2MercDrill||{};
-  const alvo=String(fin||'').toUpperCase(); // 'SHOWROOM' ou 'REPASSE'
-  // filtra por finalidade e remove praças que ficarem vazias
-  const estados=Object.keys(drill).filter(e=>(drill[e]||[]).some(x=>x.finalidade===alvo));
-  if(!estados.length){ alert('Sem carros de '+alvo+' classificáveis. Informe a média de mercado de '+alvo+' e verifique os filtros.'); return; }
-  const wb=XLSX.utils.book_new();
-  const headers=['Placa','Modelo','Vendedor','Data de Criação','Paga Via1','Paga Mercado','Classificação','OBS'];
-  const ord={acima:0,linha:1,abaixo:2};
-  _av2OrdenaEstados(estados).forEach(e=>{
-    const list=(drill[e]||[]).filter(x=>x.finalidade===alvo).sort((a,b)=>(ord[a.cls]-ord[b.cls]) || (b.nossa-a.nossa));
-    if(!list.length) return;
-    const dataRows=list.map(x=>[x.placa||'—', x.modelo||'—', x.vendedor||'—', _av2FmtData(x.data), +Number(x.nossa).toFixed(1), +Number(x.mercado).toFixed(1), _AV2_CLS_LABEL[x.cls], '']);
-    XLSX.utils.book_append_sheet(wb, _av2MercMakeSheet(headers, dataRows), _av2XlsSheetName(e));
-  });
-  _av2DownloadXlsxFreezeA(wb, 'auditoria_pago_mercado_'+alvo.toLowerCase()+'_'+(_av2Sheet||'aba').replace(/[^a-zA-Z0-9]/g,'_')+'.xlsx');
-}
 
 function renderAval2Content(){
   const rowsAll=_av2Filtered();                       // tudo (para contar as < R$ 1 mil)
@@ -8520,8 +8437,6 @@ function renderAval2Content(){
   if(praca) praca.innerHTML=_av2PracaTable(rows);
   const audit=document.getElementById('av2-audit');
   if(audit) audit.innerHTML=_av2AuditTable(rows);
-  const merc=document.getElementById('av2-mercado');
-  if(merc) merc.innerHTML=_av2MercadoTable(rows);
 
   const total=rows.length;                            // total já SEM as < R$ 1 mil
   const validas=rows.filter(r=>r.valorAval<=2000000); // teto de sanidade p/ valores
