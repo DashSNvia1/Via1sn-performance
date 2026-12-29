@@ -308,6 +308,15 @@ th:hover .col-rh,.col-rh:hover,.col-rh.rh-drag{opacity:1;background:rgba(255,255
       <div class="config-status" id="st-backprodpe"></div>
     </div>
     <div>
+      <div class="config-box-title">🎯 Compra (TX de compra)</div>
+      <div class="config-row">
+        <input class="config-input" id="apiUrl9" type="text" placeholder="https://script.google.com/...">
+        <button class="btn-save" onclick="saveURL('compra')">Salvar</button>
+        <button class="btn-clear" onclick="clearURL('compra')">✕</button>
+      </div>
+      <div class="config-status" id="st-compra"></div>
+    </div>
+    <div>
       <div class="config-box-title">🚗 Avaliações</div>
       <div class="config-row">
         <input class="config-input" id="apiUrl8" type="text" placeholder="https://script.google.com/...">
@@ -668,6 +677,12 @@ th:hover .col-rh,.col-rh:hover,.col-rh.rh-drag{opacity:1;background:rgba(255,255
   </div>
 </div>
 
+<div id="pageCompra" style="display:none">
+  <div style="padding:16px 20px 60px" id="compra-body">
+    <div style="padding:2rem;text-align:center;color:var(--muted)"><div class="spin2" style="margin:0 auto 8px"></div>Carregando...</div>
+  </div>
+</div>
+
 <!-- PAGE TABS -->
 <div class="page-tabs-wrap">
   <button class="ptab-arrow l" id="ptabArrowL" onclick="scrollTabs(-1)" aria-label="Anterior">‹</button>
@@ -686,6 +701,7 @@ th:hover .col-rh,.col-rh:hover,.col-rh.rh-drag{opacity:1;background:rgba(255,255
   <div class="ptab" id="ptBackProd" data-page="back-prod" draggable="true">Back - Produtivo</div>
   <div class="ptab" id="ptAval2" data-page="aval2" draggable="true">Avaliações</div>
   <div class="ptab" id="ptVendaTop10" data-page="venda-top10" draggable="true">Venda Top 10</div>
+  <div class="ptab" id="ptCompra" data-page="compra" draggable="true">Compra</div>
   </div>
   <button class="ptab-arrow r" id="ptabArrowR" onclick="scrollTabs(1)" aria-label="Próximo">›</button>
 </div>
@@ -875,6 +891,7 @@ let API_BACKCUSTO = _ls('v1_backcusto', 'https://script.google.com/macros/s/AKfy
 let API_BACKPRODPE = 'https://script.google.com/macros/s/AKfycbxdDEbBzSq0I9h85KJsdCwtvRymzffs2VQKiWDK3gC6i5a-EH10zyfzl10Rj2lHdjbcWA/exec';
 try { _lsRm('v1_backprodpe'); } catch(e){}
 // Avaliações: URL FIXA embutida (não usa localStorage, para sempre subir certa no GitHub).
+let API_COMPRA = _ls('v1_compra', '');
 let API_AVAL2 = 'https://script.google.com/macros/s/AKfycbyRi4yHGaQmCK9KE3V5AzHl63afA-nx-HXt3H-K5uBf6kUiELjHrBjJ7tfdPoqhM5yT/exec';
 try { _lsRm('v1_aval2'); } catch(e){}
 let store = {geral:[],bace:[],pepb:[]};
@@ -894,11 +911,13 @@ window.addEventListener('DOMContentLoaded', () => {
   document.getElementById('apiUrl6').value = API_BACKCUSTO || '';
   document.getElementById('apiUrl7').value = API_BACKPRODPE || '';
   document.getElementById('apiUrl8').value = API_AVAL2 || '';
+  document.getElementById('apiUrl9').value = API_COMPRA || '';
   if(API_VENDAS)  { document.getElementById('st-vendas').textContent='✓ Configurado';  document.getElementById('st-vendas').style.color='var(--green)'; }
   if(API_AVAL)    { document.getElementById('st-aval').textContent='✓ Configurado';    document.getElementById('st-aval').style.color='var(--green)'; }
   if(API_ESTOQUE) { document.getElementById('st-estoque').textContent='✓ Configurado'; document.getElementById('st-estoque').style.color='var(--green)'; }
   if(API_BACKCUSTO) { document.getElementById('st-backcusto').textContent='✓ Configurado'; document.getElementById('st-backcusto').style.color='var(--green)'; }
   if(API_BACKPRODPE) { document.getElementById('st-backprodpe').textContent='✓ Configurado'; document.getElementById('st-backprodpe').style.color='var(--green)'; }
+  if(API_COMPRA) { document.getElementById('st-compra').textContent='✓ Configurado'; document.getElementById('st-compra').style.color='var(--green)'; }
   if(API_AVAL2) { document.getElementById('st-aval2').textContent='✓ Configurado'; document.getElementById('st-aval2').style.color='var(--green)'; }
   loadVendas();
 });
@@ -968,9 +987,9 @@ function _jsonpRaw(baseUrl, params, _tentativa) {
 // ── CONFIG ────────────────────────────────────────────────────────────────────
 function toggleConfig() { document.getElementById('configPanel').style.display = document.getElementById('configPanel').style.display==='block'?'none':'block'; }
 function saveURL(which) {
-  const id   = which==='vendas'?'apiUrl': which==='aval'?'apiUrl2': which==='estoque'?'apiUrl4': which==='backcusto'?'apiUrl6': which==='backprodpe'?'apiUrl7': which==='aval2'?'apiUrl8':'';
-  const key  = which==='vendas'?'v1_vendas': which==='aval'?'v1_aval': which==='estoque'?'v1_estoque': which==='backcusto'?'v1_backcusto': which==='backprodpe'?'v1_backprodpe': which==='aval2'?'v1_aval2':'';
-  const stId = which==='vendas'?'st-vendas': which==='aval'?'st-aval': which==='estoque'?'st-estoque': which==='backcusto'?'st-backcusto': which==='backprodpe'?'st-backprodpe': which==='aval2'?'st-aval2':'';
+  const id   = which==='vendas'?'apiUrl': which==='aval'?'apiUrl2': which==='estoque'?'apiUrl4': which==='backcusto'?'apiUrl6': which==='backprodpe'?'apiUrl7': which==='aval2'?'apiUrl8': which==='compra'?'apiUrl9':'';
+  const key  = which==='vendas'?'v1_vendas': which==='aval'?'v1_aval': which==='estoque'?'v1_estoque': which==='backcusto'?'v1_backcusto': which==='backprodpe'?'v1_backprodpe': which==='aval2'?'v1_aval2': which==='compra'?'v1_compra':'';
+  const stId = which==='vendas'?'st-vendas': which==='aval'?'st-aval': which==='estoque'?'st-estoque': which==='backcusto'?'st-backcusto': which==='backprodpe'?'st-backprodpe': which==='aval2'?'st-aval2': which==='compra'?'st-compra':'';
   if(!id) return;
   const val  = document.getElementById(id).value.trim();
   if(!val) return alert('Cole a URL do Apps Script');
@@ -987,6 +1006,9 @@ function saveURL(which) {
   }
   else if(which==='aval2'){ API_AVAL2=val; _lsSet(key,val);
     if(typeof initAval2Page==='function') initAval2Page();
+  }
+  else if(which==='compra'){ API_COMPRA=val; _lsSet(key,val); window._compraData=null;
+    if(typeof initCompraPage==='function') initCompraPage(true);
   }
   const st = document.getElementById(stId);
   st.textContent='✓ Salvo'; st.style.color='var(--green)';
@@ -1006,9 +1028,9 @@ function saveURL(which) {
   }
 }
 function clearURL(which) {
-  const id   = which==='vendas'?'apiUrl': which==='aval'?'apiUrl2': which==='estoque'?'apiUrl4': which==='backcusto'?'apiUrl6': which==='backprodpe'?'apiUrl7': which==='aval2'?'apiUrl8':'';
-  const key  = which==='vendas'?'v1_vendas': which==='aval'?'v1_aval': which==='estoque'?'v1_estoque': which==='backcusto'?'v1_backcusto': which==='backprodpe'?'v1_backprodpe': which==='aval2'?'v1_aval2':'';
-  const stId = which==='vendas'?'st-vendas': which==='aval'?'st-aval': which==='estoque'?'st-estoque': which==='backcusto'?'st-backcusto': which==='backprodpe'?'st-backprodpe': which==='aval2'?'st-aval2':'';
+  const id   = which==='vendas'?'apiUrl': which==='aval'?'apiUrl2': which==='estoque'?'apiUrl4': which==='backcusto'?'apiUrl6': which==='backprodpe'?'apiUrl7': which==='aval2'?'apiUrl8': which==='compra'?'apiUrl9':'';
+  const key  = which==='vendas'?'v1_vendas': which==='aval'?'v1_aval': which==='estoque'?'v1_estoque': which==='backcusto'?'v1_backcusto': which==='backprodpe'?'v1_backprodpe': which==='aval2'?'v1_aval2': which==='compra'?'v1_compra':'';
+  const stId = which==='vendas'?'st-vendas': which==='aval'?'st-aval': which==='estoque'?'st-estoque': which==='backcusto'?'st-backcusto': which==='backprodpe'?'st-backprodpe': which==='aval2'?'st-aval2': which==='compra'?'st-compra':'';
   if(!id) return;
   if(which==='vendas')      { API_VENDAS=''; }
   else if(which==='aval')   { API_AVAL=''; }
@@ -1016,6 +1038,7 @@ function clearURL(which) {
   else if(which==='backcusto'){ API_BACKCUSTO=''; }
   else if(which==='backprodpe'){ API_BACKPRODPE=''; }
   else if(which==='aval2'){ API_AVAL2=''; }
+  else if(which==='compra'){ API_COMPRA=''; window._compraData=null; }
   _lsRm(key);
   document.getElementById(id).value='';
   const st=document.getElementById(stId); st.textContent='Removido'; st.style.color='var(--muted)';
@@ -1040,6 +1063,7 @@ function switchPage(page) {
   const _pbp=document.getElementById('pageBackProd');if(_pbp)_pbp.style.display=page==='back-prod'?'block':'none';
   const _pav2=document.getElementById('pageAval2');if(_pav2)_pav2.style.display=page==='aval2'?'block':'none';
   const _pvt=document.getElementById('pageVendaTop10');if(_pvt)_pvt.style.display=page==='venda-top10'?'block':'none';
+  const _pcp=document.getElementById('pageCompra');if(_pcp)_pcp.style.display=page==='compra'?'block':'none';
   document.getElementById('filterBar').style.display   = page==='vendas'&&document.getElementById('sheetSelect').options.length>0?'flex':'none';
   document.getElementById('avalFilterBar').style.display = isAval?'flex':'none';
   document.getElementById('ptVendas').classList.toggle('active', page==='vendas');
@@ -1056,10 +1080,12 @@ function switchPage(page) {
   const _ptbp=document.getElementById('ptBackProd');if(_ptbp)_ptbp.classList.toggle('active',page==='back-prod');
   const _ptav2=document.getElementById('ptAval2');if(_ptav2)_ptav2.classList.toggle('active',page==='aval2');
   const _ptvt=document.getElementById('ptVendaTop10');if(_ptvt)_ptvt.classList.toggle('active',page==='venda-top10');
+  const _ptcp=document.getElementById('ptCompra');if(_ptcp)_ptcp.classList.toggle('active',page==='compra');
   if(page==='back-custo') initBackCustoPage();
   if(page==='back-prod') initBackProdPage();
   if(page==='aval2') initAval2Page();
   if(page==='venda-top10') initVendaTop10Page();
+  if(page==='compra') initCompraPage();
   if(page==='aging-estoque') initAgingEstoquePage();
   if(page==='aging-oficina') initAgingOficinaPage();
   const dt = document.getElementById('avalDashType');
@@ -2989,7 +3015,7 @@ function sBadge(v){const n=parseFloat(v)||0;if(n<=0.25)return'<span class="badge
 // ── AVAL LOAD ─────────────────────────────────────────────────────────────────
 async function loadAval() {
   if(!API_AVAL) {
-    document.getElementById('avalBody').innerHTML='<div style="padding:2rem;color:var(--red);font-size:13px"> Configure a URL de Avaliação em </div>';
+    document.getElementById('avalBody').innerHTML='<div style="padding:2rem;color:var(--red);font-size:13px"> Configure a URL de Avaliação em ️</div>';
     return;
   }
   document.getElementById('loadingAval').style.display='block';
@@ -8648,6 +8674,117 @@ function _av2CardDrillHtml(key,nome,rid){
   }
 })();
 // ─────────────────────────────────────────────────────────────────────────────
+// ── COMPRA (TX DE COMPRA POR MARCA/LOJA/CONSULTOR) ───────────────────────────
+// Fonte: planilhas de captação por marca (Apps Script consolidado em ⚙ > Compra).
+// Sem URL configurada, usa o retrato embutido abaixo (dezembro/2026 parcial).
+// O retrato embutido não traz nomes de consultores: a página é pública (GitHub Pages);
+// o detalhe por consultor só aparece com a API ao vivo.
+var COMPRA_FALLBACK = {"atualizado":"29/12/2026","parcial":"dezembro/2026","marcas":[{"nome":"BYD","cor":"#1456a0","captados":55,"avaliados":437,"faturados":354,"historico":[{"mes":"Janeiro","tx":0.22},{"mes":"Fevereiro","tx":0.22},{"mes":"Março","tx":0.22},{"mes":"Abril","tx":0.21},{"mes":"Maio","tx":0.28},{"mes":"Junho","tx":0.17},{"mes":"Julho","tx":0.17},{"mes":"Agosto","tx":0.16},{"mes":"Setembro","tx":0.15},{"mes":"Outubro","tx":0.15},{"mes":"Novembro","tx":0.1674},{"mes":"Dezembro","tx":0.1259}],"lojas":[{"nome":"Arruda","captados":23,"avaliados":172,"faturados":108,"vn":{"captados":23,"faturados":90,"avaliados":154},"vd":{"captados":0,"faturados":18,"avaliados":18},"consultores":[]},{"nome":"Washington Soares","captados":22,"avaliados":132,"faturados":150,"vn":{"captados":20,"faturados":108,"avaliados":117},"vd":{"captados":2,"faturados":42,"avaliados":15},"consultores":[]},{"nome":"Caminho Das Árvores","captados":10,"avaliados":133,"faturados":96,"vn":{"captados":10,"faturados":81,"avaliados":124},"vd":{"captados":0,"faturados":15,"avaliados":9},"consultores":[]}]},{"nome":"Jeep","cor":"#2e7d32","captados":137,"avaliados":481,"faturados":241,"historico":[{"mes":"Janeiro","tx":0.27},{"mes":"Fevereiro","tx":0.31},{"mes":"Março","tx":0.29},{"mes":"Abril","tx":0.26},{"mes":"Maio","tx":0.32},{"mes":"Junho","tx":0.34},{"mes":"Julho","tx":0.29},{"mes":"Agosto","tx":0.26},{"mes":"Setembro","tx":0.3},{"mes":"Outubro","tx":0.32},{"mes":"Novembro","tx":0.2786},{"mes":"Dezembro","tx":0.2848}],"lojas":[{"nome":"Piedade","captados":14,"avaliados":45,"faturados":26,"vn":{"captados":14,"faturados":26,"avaliados":45},"vd":null,"consultores":[]},{"nome":"Imbiribeira","captados":28,"avaliados":100,"faturados":56,"vn":{"captados":23,"faturados":47,"avaliados":85},"vd":{"captados":5,"faturados":9,"avaliados":15},"consultores":[]},{"nome":"ACM","captados":21,"avaliados":69,"faturados":36,"vn":{"captados":20,"faturados":32,"avaliados":59},"vd":{"captados":1,"faturados":4,"avaliados":10},"consultores":[]},{"nome":"RAM ACM","captados":7,"avaliados":29,"faturados":11,"vn":{"captados":7,"faturados":11,"avaliados":29},"vd":null,"consultores":[]},{"nome":"Rio Vermelho","captados":8,"avaliados":46,"faturados":15,"vn":{"captados":8,"faturados":15,"avaliados":46},"vd":null,"consultores":[]},{"nome":"Dunas","captados":29,"avaliados":95,"faturados":51,"vn":{"captados":13,"faturados":26,"avaliados":43},"vd":{"captados":16,"faturados":25,"avaliados":52},"consultores":[]},{"nome":"Parquelândia","captados":20,"avaliados":67,"faturados":31,"vn":{"captados":20,"faturados":31,"avaliados":67},"vd":null,"consultores":[]},{"nome":"RAM Parq.","captados":10,"avaliados":30,"faturados":15,"vn":{"captados":10,"faturados":15,"avaliados":30},"vd":null,"consultores":[]}]},{"nome":"Geely","cor":"#5aa832","captados":16,"avaliados":405,"faturados":391,"historico":[{"mes":"Janeiro","tx":0.09},{"mes":"Fevereiro","tx":0.01},{"mes":"Março","tx":0.03},{"mes":"Abril","tx":0.1},{"mes":"Maio","tx":0.17},{"mes":"Junho","tx":0.12},{"mes":"Julho","tx":0.08},{"mes":"Agosto","tx":0.1},{"mes":"Setembro","tx":0.09},{"mes":"Outubro","tx":0.1},{"mes":"Novembro","tx":0.1284},{"mes":"Dezembro","tx":0.0395}],"lojas":[{"nome":"Imbiribeira","captados":4,"avaliados":108,"faturados":102,"vn":{"captados":4,"faturados":102,"avaliados":108},"vd":null,"consultores":[]},{"nome":"Madalena","captados":5,"avaliados":69,"faturados":114,"vn":{"captados":5,"faturados":114,"avaliados":69},"vd":null,"consultores":[]},{"nome":"PB","captados":6,"avaliados":112,"faturados":113,"vn":{"captados":6,"faturados":113,"avaliados":112},"vd":null,"consultores":[]},{"nome":"ACM","captados":1,"avaliados":109,"faturados":62,"vn":{"captados":1,"faturados":62,"avaliados":109},"vd":null,"consultores":[]},{"nome":"Lauro","captados":0,"avaliados":7,"faturados":0,"vn":{"captados":0,"faturados":0,"avaliados":7},"vd":null,"consultores":[]}]},{"nome":"Seminovos","cor":"#1b4f9c","captados":89,"avaliados":589,"faturados":null,"historico":[{"mes":"Janeiro","tx":0.23},{"mes":"Fevereiro","tx":0.21},{"mes":"Março","tx":0.21},{"mes":"Abril","tx":0.27},{"mes":"Maio","tx":0.28},{"mes":"Junho","tx":0.25},{"mes":"Julho","tx":0.23},{"mes":"Agosto","tx":0.24},{"mes":"Setembro","tx":0.23},{"mes":"Outubro","tx":0.25},{"mes":"Novembro","tx":0.221},{"mes":"Dezembro","tx":0.1511}],"lojas":[{"nome":"Piedade","captados":10,"avaliados":50,"faturados":null,"vn":null,"vd":null,"consultores":[]},{"nome":"Imbiribeira 1","captados":7,"avaliados":67,"faturados":null,"vn":null,"vd":null,"consultores":[]},{"nome":"Imbiribeira 2","captados":7,"avaliados":50,"faturados":null,"vn":null,"vd":null,"consultores":[]},{"nome":"Prado","captados":10,"avaliados":55,"faturados":null,"vn":null,"vd":null,"consultores":[]},{"nome":"Av.Norte","captados":7,"avaliados":34,"faturados":null,"vn":null,"vd":null,"consultores":[]},{"nome":"Caxangá","captados":1,"avaliados":24,"faturados":null,"vn":null,"vd":null,"consultores":[]},{"nome":"Olinda","captados":3,"avaliados":29,"faturados":null,"vn":null,"vd":null,"consultores":[]},{"nome":"Epitacio","captados":3,"avaliados":32,"faturados":null,"vn":null,"vd":null,"consultores":[]},{"nome":"Lauro","captados":4,"avaliados":27,"faturados":null,"vn":null,"vd":null,"consultores":[]},{"nome":"Iguatemi","captados":10,"avaliados":68,"faturados":null,"vn":null,"vd":null,"consultores":[]},{"nome":"Paralela","captados":8,"avaliados":25,"faturados":null,"vn":null,"vd":null,"consultores":[]},{"nome":"Bonoco","captados":2,"avaliados":29,"faturados":null,"vn":null,"vd":null,"consultores":[]},{"nome":"BYD CE (W.S)","captados":5,"avaliados":23,"faturados":null,"vn":null,"vd":null,"consultores":[]},{"nome":"Dunas","captados":8,"avaliados":49,"faturados":null,"vn":null,"vd":null,"consultores":[]},{"nome":"BYD CE (W.S)","captados":4,"avaliados":27,"faturados":null,"vn":null,"vd":null,"consultores":[]}]},{"nome":"Renault","cor":"#e6a817","captados":107,"avaliados":448,"faturados":243,"historico":[{"mes":"Janeiro","tx":0.27},{"mes":"Fevereiro","tx":0.27},{"mes":"Março","tx":0.25},{"mes":"Abril","tx":0.34},{"mes":"Maio","tx":0.36},{"mes":"Junho","tx":0.3},{"mes":"Julho","tx":0.23},{"mes":"Agosto","tx":0.3},{"mes":"Setembro","tx":0.31},{"mes":"Outubro","tx":0.3},{"mes":"Novembro","tx":0.2712},{"mes":"Dezembro","tx":0.2388}],"lojas":[{"nome":"Piedade","captados":17,"avaliados":47,"faturados":26,"vn":{"captados":17,"faturados":23,"avaliados":44},"vd":{"captados":0,"faturados":3,"avaliados":3},"consultores":[]},{"nome":"Imbiribeira","captados":23,"avaliados":72,"faturados":46,"vn":{"captados":23,"faturados":33,"avaliados":68},"vd":{"captados":0,"faturados":13,"avaliados":4},"consultores":[]},{"nome":"Afogados","captados":16,"avaliados":63,"faturados":36,"vn":{"captados":15,"faturados":20,"avaliados":61},"vd":{"captados":1,"faturados":16,"avaliados":2},"consultores":[]},{"nome":"Olinda","captados":12,"avaliados":44,"faturados":30,"vn":{"captados":12,"faturados":22,"avaliados":42},"vd":{"captados":0,"faturados":8,"avaliados":2},"consultores":[]},{"nome":"Iguatemi","captados":14,"avaliados":74,"faturados":42,"vn":{"captados":14,"faturados":31,"avaliados":74},"vd":{"captados":0,"faturados":11,"avaliados":0},"consultores":[]},{"nome":"Lauro","captados":10,"avaliados":55,"faturados":17,"vn":{"captados":10,"faturados":17,"avaliados":55},"vd":null,"consultores":[]},{"nome":"Epitacio","captados":15,"avaliados":93,"faturados":46,"vn":{"captados":14,"faturados":30,"avaliados":77},"vd":{"captados":1,"faturados":16,"avaliados":16},"consultores":[]}]},{"nome":"Leap","cor":"#f2760a","captados":15,"avaliados":116,"faturados":65,"historico":[{"mes":"Janeiro","tx":0.43},{"mes":"Fevereiro","tx":0.13},{"mes":"Março","tx":0.05},{"mes":"Abril","tx":0.21},{"mes":"Maio","tx":0.2},{"mes":"Junho","tx":0.29},{"mes":"Julho","tx":0.19},{"mes":"Agosto","tx":0.17},{"mes":"Setembro","tx":0.13},{"mes":"Outubro","tx":0.11},{"mes":"Novembro","tx":0.1106},{"mes":"Dezembro","tx":0.1293}],"lojas":[{"nome":"Imbiribeira","captados":15,"avaliados":116,"faturados":65,"vn":{"captados":15,"faturados":65,"avaliados":116},"vd":null,"consultores":[]}]},{"nome":"Nissan","cor":"#8a0f1d","captados":46,"avaliados":288,"faturados":132,"historico":[{"mes":"Janeiro","tx":0.3},{"mes":"Fevereiro","tx":0.26},{"mes":"Março","tx":0.26},{"mes":"Abril","tx":0.28},{"mes":"Maio","tx":0.3},{"mes":"Junho","tx":0.19},{"mes":"Julho","tx":0.22},{"mes":"Agosto","tx":0.26},{"mes":"Setembro","tx":0.26},{"mes":"Outubro","tx":0.2},{"mes":"Novembro","tx":0.2599},{"mes":"Dezembro","tx":0.1597}],"lojas":[{"nome":"Piedade","captados":3,"avaliados":8,"faturados":8,"vn":{"captados":3,"faturados":8,"avaliados":8},"vd":null,"consultores":[]},{"nome":"Imbiribeira","captados":10,"avaliados":66,"faturados":19,"vn":{"captados":10,"faturados":15,"avaliados":53},"vd":{"captados":0,"faturados":4,"avaliados":13},"consultores":[]},{"nome":"Afogados","captados":6,"avaliados":56,"faturados":25,"vn":{"captados":6,"faturados":10,"avaliados":45},"vd":{"captados":0,"faturados":15,"avaliados":11},"consultores":[]},{"nome":"Iguatemi","captados":8,"avaliados":66,"faturados":22,"vn":{"captados":8,"faturados":13,"avaliados":54},"vd":{"captados":0,"faturados":9,"avaliados":12},"consultores":[]},{"nome":"Lauro","captados":9,"avaliados":28,"faturados":23,"vn":{"captados":9,"faturados":20,"avaliados":27},"vd":{"captados":0,"faturados":3,"avaliados":1},"consultores":[]},{"nome":"Paralela","captados":7,"avaliados":49,"faturados":27,"vn":{"captados":7,"faturados":23,"avaliados":48},"vd":{"captados":0,"faturados":4,"avaliados":1},"consultores":[]},{"nome":"Rio Vermelhoelho","captados":3,"avaliados":15,"faturados":8,"vn":{"captados":3,"faturados":8,"avaliados":15},"vd":null,"consultores":[]}]},{"nome":"Omoda","cor":"#102a5c","captados":78,"avaliados":473,"faturados":197,"historico":[{"mes":"Janeiro","tx":0.19},{"mes":"Fevereiro","tx":0.2},{"mes":"Março","tx":0.18},{"mes":"Abril","tx":0.2},{"mes":"Maio","tx":0.14},{"mes":"Junho","tx":0.18},{"mes":"Julho","tx":0.17},{"mes":"Agosto","tx":0.18},{"mes":"Setembro","tx":0.19},{"mes":"Outubro","tx":0.18},{"mes":"Novembro","tx":0.1707},{"mes":"Dezembro","tx":0.1649}],"lojas":[{"nome":"Abdias","captados":26,"avaliados":160,"faturados":66,"vn":{"captados":26,"faturados":66,"avaliados":160},"vd":null,"consultores":[]},{"nome":"Paralela","captados":30,"avaliados":180,"faturados":72,"vn":{"captados":30,"faturados":72,"avaliados":180},"vd":null,"consultores":[]},{"nome":"Aldeota","captados":22,"avaliados":133,"faturados":59,"vn":{"captados":22,"faturados":59,"avaliados":133},"vd":null,"consultores":[]}]},{"nome":"Kia","cor":"#333333","captados":0,"avaliados":8,"faturados":7,"historico":[{"mes":"Janeiro","tx":0.04},{"mes":"Fevereiro","tx":0.19},{"mes":"Março","tx":0.33},{"mes":"Abril","tx":0.06},{"mes":"Maio","tx":0.36},{"mes":"Junho","tx":0.1},{"mes":"Julho","tx":0.17},{"mes":"Agosto","tx":0.07},{"mes":"Setembro","tx":0.08},{"mes":"Outubro","tx":0.13},{"mes":"Novembro","tx":0.1},{"mes":"Dezembro","tx":0}],"lojas":[{"nome":"Imbiribeira","captados":0,"avaliados":8,"faturados":7,"vn":{"captados":0,"faturados":7,"avaliados":8},"vd":null,"consultores":[]}]},{"nome":"Ford","cor":"#1b4f9c","captados":13,"avaliados":91,"faturados":27,"historico":[{"mes":"Janeiro","tx":0.2},{"mes":"Fevereiro","tx":0.13},{"mes":"Março","tx":0.19},{"mes":"Abril","tx":0.25},{"mes":"Maio","tx":0.26},{"mes":"Junho","tx":0.17},{"mes":"Julho","tx":0.21},{"mes":"Agosto","tx":0.19},{"mes":"Setembro","tx":0.24},{"mes":"Outubro","tx":0.19},{"mes":"Novembro","tx":0.16},{"mes":"Dezembro","tx":0.1429}],"lojas":[{"nome":"Imbiribeira","captados":11,"avaliados":58,"faturados":24,"vn":{"captados":11,"faturados":22,"avaliados":53},"vd":{"captados":0,"faturados":2,"avaliados":5},"consultores":[]},{"nome":"Caruaru","captados":2,"avaliados":33,"faturados":3,"vn":{"captados":2,"faturados":3,"avaliados":33},"vd":null,"consultores":[]}]},{"nome":"Fiat","cor":"#d22630","captados":53,"avaliados":304,"faturados":269,"historico":[{"mes":"Janeiro","tx":0.24},{"mes":"Fevereiro","tx":0.3},{"mes":"Março","tx":0.27},{"mes":"Abril","tx":0.26},{"mes":"Maio","tx":0.32},{"mes":"Junho","tx":0.22},{"mes":"Julho","tx":0.25},{"mes":"Agosto","tx":0.26},{"mes":"Setembro","tx":0.27},{"mes":"Outubro","tx":0.29},{"mes":"Novembro","tx":0.2715},{"mes":"Dezembro","tx":0.1743}],"lojas":[{"nome":"Arruda","captados":21,"avaliados":121,"faturados":81,"vn":{"captados":19,"faturados":49,"avaliados":88},"vd":{"captados":2,"faturados":32,"avaliados":33},"consultores":[]},{"nome":"Piedade","captados":16,"avaliados":85,"faturados":68,"vn":{"captados":14,"faturados":37,"avaliados":67},"vd":{"captados":2,"faturados":31,"avaliados":18},"consultores":[]},{"nome":"Dunas","captados":16,"avaliados":98,"faturados":120,"vn":{"captados":15,"faturados":53,"avaliados":83},"vd":{"captados":1,"faturados":67,"avaliados":15},"consultores":[]}]}]};
+function _cpEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function _cpTx(c,a){return a?c/a:0;}
+function _cpPct(v){return (v*100).toFixed(1).replace('.',',')+'%';}
+function _cpBar(tx,cor){var w=Math.min(100,tx*100/0.4);return '<span class="vol-wrap"><span class="vol-bg"><span class="vol-bar" style="display:block;width:'+w+'%;background:'+cor+'"></span></span><b>'+_cpPct(tx)+'</b></span>';}
+async function initCompraPage(force){
+  var body=document.getElementById('compra-body'); if(!body) return;
+  if(window._compraData && !force){ renderCompra(window._compraData); return; }
+  if(API_COMPRA){
+    body.innerHTML='<div style="padding:2rem;text-align:center;color:var(--muted)"><div class="spin2" style="margin:0 auto 8px"></div>Carregando TX de compra...</div>';
+    try{
+      var d=await jsonp(API_COMPRA,{},{noCache:!!force});
+      if(!d||!d.marcas) throw new Error('resposta sem marcas');
+      window._compraData=d; window._compraFonte='planilhas de captação (ao vivo)';
+    }catch(e){
+      window._compraData=COMPRA_FALLBACK; window._compraFonte='retrato embutido — API Compra não respondeu ('+e.message+')';
+    }
+  } else {
+    window._compraData=COMPRA_FALLBACK; window._compraFonte='retrato embutido de dezembro/2026 — configure a API em ⚙ > Compra para dado ao vivo';
+  }
+  renderCompra(window._compraData);
+}
+function renderCompra(d){
+  var marcas=(d.marcas||[]).slice();
+  marcas.forEach(function(m){ m._tx=_cpTx(m.captados,m.avaliados); });
+  var melhor=marcas.reduce(function(a,m){return m._tx>(a?a._tx:-1)?m:a;},null);
+  var gCap=marcas.reduce(function(s,m){return s+m.captados;},0);
+  var gAv=marcas.reduce(function(s,m){return s+m.avaliados;},0);
+  var potTotal=0;
+  marcas.forEach(function(m){ m._pot=(melhor&&m!==melhor)?Math.max(0,Math.round(m.avaliados*melhor._tx)-m.captados):null; if(m._pot)potTotal+=m._pot; });
+  var ordenadas=marcas.slice().sort(function(a,b){return a._tx-b._tx;});
+  var html='';
+  html+='<div style="display:flex;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:3px;overflow:hidden;margin-bottom:14px;flex-wrap:wrap">'
+    +kpiCard('TX Compra · Grupo',_cpPct(_cpTx(gCap,gAv)),'var(--ink)')
+    +kpiCard('Avaliados',gAv.toLocaleString('pt-BR'),'var(--ink)')
+    +kpiCard('Captados',gCap.toLocaleString('pt-BR'),'var(--ink)')
+    +kpiCard('Melhor marca',(melhor?melhor.nome+' '+_cpPct(melhor._tx):'—'),'var(--green)')
+    +kpiCard('Potencial (melhor TX)','+'+potTotal+' vendas','var(--amber)')
+    +'</div>';
+  html+='<div class="section-title">TX de Compra por Marca — menor → maior · clique na marca para lojas, na loja para consultores</div>'
+    +'<div class="tbl-wrap"><table><thead><tr><th>Marca</th><th class="r">Avaliados</th><th class="r">Captados</th><th class="r">Faturados</th><th class="r">TX Compra</th><th class="r" title="Mês atual é parcial; o anterior está fechado">vs mês ant. (parcial)</th><th class="r">Potencial</th></tr></thead><tbody>';
+  html+='<tr class="total-row"><td>GRUPO</td><td class="num">'+gAv+'</td><td class="num">'+gCap+'</td><td class="num">—</td><td class="num">'+_cpPct(_cpTx(gCap,gAv))+'</td><td class="num">—</td><td class="num">+'+potTotal+'</td></tr>';
+  ordenadas.forEach(function(m,i){
+    var hist=m.historico||[], ant=hist.length>1?hist[hist.length-2].tx:null;
+    var varr=(ant==null)?'—':((m._tx-ant>=0?'+':'')+((m._tx-ant)*100).toFixed(1).replace('.',',')+' p.p.');
+    html+='<tr style="cursor:pointer" onclick="toggleCompraMarca('+i+')"><td><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:'+m.cor+';margin-right:8px"></span><b>'+_cpEsc(m.nome)+'</b> <span style="color:var(--muted)">▾</span></td>'
+      +'<td class="num">'+m.avaliados+'</td><td class="num">'+m.captados+'</td><td class="num">'+(m.faturados==null?'—':m.faturados)+'</td>'
+      +'<td>'+_cpBar(m._tx,m.cor)+'</td><td class="num">'+varr+'</td><td class="num">'+(m._pot==null?'—':'+'+m._pot+' vendas')+'</td></tr>';
+    html+='<tr class="detail-row" id="compra-marca-'+i+'"><td colspan="7" style="padding:0">'+compraLojasHtml(m,i)+'</td></tr>';
+  });
+  html+='</tbody></table></div>';
+  html+='<div class="section-title">Histórico mensal — TX de compra</div><div style="background:#fff;border:1px solid var(--border);border-radius:0 0 3px 3px;padding:14px 16px;margin-bottom:16px">'
+    +'<select class="sheet-select" id="compraHistSel" onchange="renderCompraHist()">'
+    +marcas.map(function(m){return '<option value="'+_cpEsc(m.nome)+'">'+_cpEsc(m.nome)+'</option>';}).join('')
+    +'</select><div style="height:260px;margin-top:12px"><canvas id="compraHistChart"></canvas></div><div id="compraHistTbl" style="margin-top:10px"></div></div>';
+  html+='<div style="font-size:11px;color:var(--muted);line-height:1.6">Parcial atualizado em '+_cpEsc(d.atualizado||'—')+' · Fonte: '+_cpEsc(window._compraFonte||'planilhas de captação por marca')
+    +'. TX Compra = captados (Cap. Fat) ÷ avaliados das planilhas de captação — não é cautelares ÷ avaliações. Potencial = avaliados × TX da melhor marca ('+(melhor?melhor.nome+' '+_cpPct(melhor._tx):'—')+') − captados; a melhor marca não tem coluna de potencial. Bajaj fora (sem planilha de captação).</div>';
+  document.getElementById('compra-body').innerHTML=html;
+  window._compraOrdenadas=ordenadas; window._compraMarcas=marcas;
+  renderCompraHist();
+}
+function compraLojasHtml(m,mi){
+  var lojas=(m.lojas||[]).slice().sort(function(a,b){return _cpTx(a.captados,a.avaliados)-_cpTx(b.captados,b.avaliados);});
+  var h='<table class="dtbl"><thead><tr><th>Loja</th><th class="r">Avaliados</th><th class="r">Captados</th><th class="r">Faturados</th><th class="r">TX Compra</th><th class="r">TX só VN</th><th class="r">TX VD</th></tr></thead><tbody>';
+  lojas.forEach(function(l,li){
+    var txvn=l.vn?_cpPct(_cpTx(l.vn.captados,l.vn.avaliados)):'—';
+    var txvd=l.vd?_cpPct(_cpTx(l.vd.captados,l.vd.avaliados)):'—';
+    h+='<tr style="cursor:pointer" onclick="toggleCompraLoja('+mi+','+li+')"><td><b>'+_cpEsc(l.nome)+'</b> <span style="color:var(--muted)">▾ consultores</span></td>'
+      +'<td class="r">'+l.avaliados+'</td><td class="r">'+l.captados+'</td><td class="r">'+(l.faturados==null?'—':l.faturados)+'</td>'
+      +'<td>'+_cpBar(_cpTx(l.captados,l.avaliados),m.cor)+'</td><td class="r">'+txvn+'</td><td class="r">'+txvd+'</td></tr>';
+    h+='<tr class="detail-row" id="compra-loja-'+mi+'-'+li+'"><td colspan="7" style="padding:0 0 0 24px">'+compraConsHtml(l)+'</td></tr>';
+  });
+  return h+'</tbody></table>';
+}
+function compraConsHtml(l){
+  var cons=(l.consultores||[]).slice().sort(function(a,b){return _cpTx(b.captados,b.avaliados)-_cpTx(a.captados,a.avaliados);});
+  if(!cons.length) return '<div style="padding:10px;color:var(--muted)">'+(window._compraData===COMPRA_FALLBACK?'Detalhe por consultor disponível só com a API ao vivo (⚙ > Compra).':'Sem consultores com movimento.')+'</div>';
+  var h='<table class="dtbl"><thead><tr><th>Consultor</th><th>Dept</th><th class="r">Avaliados</th><th class="r">Captados</th><th class="r">Faturados</th><th class="r">TX Compra</th></tr></thead><tbody>';
+  cons.forEach(function(c){
+    h+='<tr><td>'+_cpEsc(c.nome)+'</td><td><span class="badge '+(c.dept==='VD'?'by':'bb')+'">'+_cpEsc(c.dept)+'</span></td>'
+      +'<td class="r">'+c.avaliados+'</td><td class="r">'+c.captados+'</td><td class="r">'+(c.faturados==null?'—':c.faturados)+'</td>'
+      +'<td class="r"><b>'+(c.avaliados?_cpPct(_cpTx(c.captados,c.avaliados)):'—')+'</b></td></tr>';
+  });
+  return h+'</tbody></table>';
+}
+function toggleCompraMarca(i){var r=document.getElementById('compra-marca-'+i); if(r) r.classList.toggle('open');}
+function toggleCompraLoja(mi,li){var r=document.getElementById('compra-loja-'+mi+'-'+li); if(r) r.classList.toggle('open');}
+function renderCompraHist(){
+  var sel=document.getElementById('compraHistSel'); if(!sel||!window._compraMarcas) return;
+  var m=window._compraMarcas.filter(function(x){return x.nome===sel.value;})[0]||window._compraMarcas[0];
+  var hist=m.historico||[];
+  document.getElementById('compraHistTbl').innerHTML='<table class="dtbl"><thead><tr>'+hist.map(function(x){return '<th class="r">'+_cpEsc(x.mes.slice(0,3))+'</th>';}).join('')
+    +'</tr></thead><tbody><tr>'+hist.map(function(x){return '<td class="r">'+_cpPct(x.tx)+'</td>';}).join('')+'</tr></tbody></table>';
+  function draw(){
+    var el=document.getElementById('compraHistChart'); if(!el||typeof Chart==='undefined') return;
+    if(window._compraChart) window._compraChart.destroy();
+    window._compraChart=new Chart(el,{type:'line',data:{labels:hist.map(function(x){return x.mes.slice(0,3);}),
+      datasets:[{label:m.nome+' TX compra %',data:hist.map(function(x){return +(x.tx*100).toFixed(1);}),borderColor:m.cor,backgroundColor:m.cor,tension:.25,pointRadius:3}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.parsed.y.toFixed(1).replace('.',',')+'%';}}}},
+      scales:{y:{beginAtZero:true,ticks:{callback:function(v){return v+'%';}}}}}});
+  }
+  if(typeof Chart!=='undefined') draw();
+  else { var s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js'; s.onload=draw; document.head.appendChild(s); }
+}
+// ─────────────────────────────────────────────────────────────────────────────
+
 </script>
 </body>
 </html>
