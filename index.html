@@ -511,24 +511,6 @@ th:hover .col-rh,.col-rh:hover,.col-rh.rh-drag{opacity:1;background:rgba(255,255
   <div style="padding:16px 20px 60px" id="aging-body"></div>
 </div>
 
-<!-- GIRO DE ESTOQUE PAGE -->
-<div id="pageGiro" style="display:none">
-  <div id="giro-filter-bar" style="background:#fff;border-bottom:1px solid var(--border);padding:6px 20px;display:flex;align-items:center;gap:12px">
-    <div>
-      <div class="filter-label">Aba</div>
-      <select class="sheet-select" id="giroSheetSelect" onchange="loadGiroSheet(this.value)" style="min-width:200px"></select>
-    </div>
-  </div>
-  <div style="background:#fff;border-bottom:2px solid #111;display:flex;padding:0 20px" id="giroTabNav">
-    <button class="tab-btn active" onclick="showGiroTab('geral')">Geral</button>
-    <button class="tab-btn" onclick="showGiroTab('bace')">Bahia e Ceará</button>
-    <button class="tab-btn" onclick="showGiroTab('pepb')">Pernambuco e Paraíba</button>
-  </div>
-  <div id="giro-tab-geral" style="padding:12px 20px 60px"></div>
-  <div id="giro-tab-bace" style="padding:12px 20px 60px;display:none"></div>
-  <div id="giro-tab-pepb" style="padding:12px 20px 60px;display:none"></div>
-</div>
-
 <!-- ESTOQUE CRITICO PAGE -->
 <div id="pageCritico" style="display:none">
   <div id="critico-filter-bar" style="background:#fff;border-bottom:1px solid var(--border);padding:6px 20px;display:flex;align-items:center;gap:12px">
@@ -601,17 +583,6 @@ th:hover .col-rh,.col-rh:hover,.col-rh.rh-drag{opacity:1;background:rgba(255,255
   </div>
 </div>
 
-<!-- AGING OFICINA PAGE -->
-<div id="pageAgingOficina" style="display:none">
-  <div style="background:#fff;border-bottom:1px solid var(--border);padding:6px 20px;display:flex;align-items:center;gap:8px">
-    <span style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)">Aba:</span>
-    <select class="sheet-select" id="agingOficinaSheetSelect" onchange="loadAgingOficinaSheet(this.value)" style="min-width:200px"></select>
-  </div>
-  <div style="padding:16px 20px 60px" id="aging-oficina-body">
-    <div style="padding:2rem;text-align:center;color:var(--muted)"><div class="spin2" style="margin:0 auto 8px"></div>Carregando...</div>
-  </div>
-</div>
-
 <!-- VENDA TOP 10 PAGE -->
 <div id="pageVendaTop10" style="display:none">
   <div style="background:#fff;border-bottom:1px solid var(--border);padding:6px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
@@ -637,17 +608,6 @@ th:hover .col-rh,.col-rh:hover,.col-rh.rh-drag{opacity:1;background:rgba(255,255
   </div>
   <div style="padding:16px 20px 60px" id="venda-top10-body">
     <div style="padding:2rem;color:var(--muted);text-align:center">Carregue a base de vendas para visualizar o Top 10.</div>
-  </div>
-</div>
-
-<!-- BACK - CUSTO PAGE -->
-<div id="pageBackCusto" style="display:none">
-  <div style="background:#fff;border-bottom:1px solid var(--border);padding:6px 20px;display:flex;align-items:center;gap:8px">
-    <span style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)">Aba:</span>
-    <select class="sheet-select" id="backCustoSheetSelect" onchange="loadBackCustoSheet(this.value)" style="min-width:200px"></select>
-  </div>
-  <div style="padding:16px 20px 60px" id="back-custo-body">
-    <div style="padding:2rem;text-align:center;color:var(--muted)"><div class="spin2" style="margin:0 auto 8px"></div>Carregando...</div>
   </div>
 </div>
 
@@ -689,15 +649,12 @@ th:hover .col-rh,.col-rh:hover,.col-rh.rh-drag{opacity:1;background:rgba(255,255
   <div class="page-tabs" id="pageTabs">
   <div class="ptab active" id="ptVendas" data-page="vendas" draggable="true">Vendas por Modelo</div>
   <div class="ptab" id="ptAging" data-page="aging" draggable="true">Aging Vendas</div>
-  <div class="ptab" id="ptGiro" data-page="giro" draggable="true">Giro de Estoque</div>
   <div class="ptab" id="ptTempoEstoque" data-page="tempo-estoque" draggable="true">Volumetria Estoque</div>
   <div class="ptab" id="ptCritico" data-page="critico" draggable="true">Estoque Antigo</div>
   <div class="ptab" id="ptAval" data-page="aval" draggable="true">Tempo de Avaliação</div>
   <div class="ptab" id="ptEstoque" data-page="estoque" draggable="true">Estoque</div>
   <div class="ptab" id="ptEstPago" data-page="est-pago" draggable="true">Estoque X Pago</div>
   <div class="ptab" id="ptAgingEstoque" data-page="aging-estoque" draggable="true">Aging Estoque</div>
-  <div class="ptab" id="ptAgingOficina" data-page="aging-oficina" draggable="true">Aging Oficina</div>
-  <div class="ptab" id="ptBackCusto" data-page="back-custo" draggable="true">Back - Custo</div>
   <div class="ptab" id="ptBackProd" data-page="back-prod" draggable="true">Back - Produtivo</div>
   <div class="ptab" id="ptAval2" data-page="aval2" draggable="true">Avaliações</div>
   <div class="ptab" id="ptVendaTop10" data-page="venda-top10" draggable="true">Venda Top 10</div>
@@ -1052,14 +1009,11 @@ function switchPage(page) {
   document.getElementById('pageAval').style.display    = page==='aval'?'block':'none';
   document.getElementById('pageColab').style.display   = page==='colab'?'block':'none';
   document.getElementById('pageAging').style.display   = page==='aging'?'block':'none';
-  document.getElementById('pageGiro').style.display    = page==='giro'?'block':'none';
   document.getElementById('pageCritico').style.display = page==='critico'?'block':'none';
   const _pe=document.getElementById('pageEstoque');if(_pe)_pe.style.display=page==='estoque'?'block':'none';
   const _pep=document.getElementById('pageEstPago');if(_pep)_pep.style.display=page==='est-pago'?'block':'none';
   const _pts=document.getElementById('pageTempoEstoque');if(_pts)_pts.style.display=page==='tempo-estoque'?'block':'none';
   const _pae=document.getElementById('pageAgingEstoque');if(_pae)_pae.style.display=page==='aging-estoque'?'block':'none';
-  const _pao=document.getElementById('pageAgingOficina');if(_pao)_pao.style.display=page==='aging-oficina'?'block':'none';
-  const _pbc=document.getElementById('pageBackCusto');if(_pbc)_pbc.style.display=page==='back-custo'?'block':'none';
   const _pbp=document.getElementById('pageBackProd');if(_pbp)_pbp.style.display=page==='back-prod'?'block':'none';
   const _pav2=document.getElementById('pageAval2');if(_pav2)_pav2.style.display=page==='aval2'?'block':'none';
   const _pvt=document.getElementById('pageVendaTop10');if(_pvt)_pvt.style.display=page==='venda-top10'?'block':'none';
@@ -1069,31 +1023,25 @@ function switchPage(page) {
   document.getElementById('ptVendas').classList.toggle('active', page==='vendas');
   document.getElementById('ptAval').classList.toggle('active', isAval);
   document.getElementById('ptAging').classList.toggle('active', page==='aging');
-  document.getElementById('ptGiro').classList.toggle('active', page==='giro');
   document.getElementById('ptCritico').classList.toggle('active', page==='critico');
   const _pte=document.getElementById('ptEstoque');if(_pte)_pte.classList.toggle('active',page==='estoque');
   const _ptep=document.getElementById('ptEstPago');if(_ptep)_ptep.classList.toggle('active',page==='est-pago');
   const _ptte=document.getElementById('ptTempoEstoque');if(_ptte)_ptte.classList.toggle('active',page==='tempo-estoque');
   const _ptae=document.getElementById('ptAgingEstoque');if(_ptae)_ptae.classList.toggle('active',page==='aging-estoque');
-  const _ptao=document.getElementById('ptAgingOficina');if(_ptao)_ptao.classList.toggle('active',page==='aging-oficina');
-  const _ptbc=document.getElementById('ptBackCusto');if(_ptbc)_ptbc.classList.toggle('active',page==='back-custo');
   const _ptbp=document.getElementById('ptBackProd');if(_ptbp)_ptbp.classList.toggle('active',page==='back-prod');
   const _ptav2=document.getElementById('ptAval2');if(_ptav2)_ptav2.classList.toggle('active',page==='aval2');
   const _ptvt=document.getElementById('ptVendaTop10');if(_ptvt)_ptvt.classList.toggle('active',page==='venda-top10');
   const _ptcp=document.getElementById('ptCompra');if(_ptcp)_ptcp.classList.toggle('active',page==='compra');
-  if(page==='back-custo') initBackCustoPage();
   if(page==='back-prod') initBackProdPage();
   if(page==='aval2') initAval2Page();
   if(page==='venda-top10') initVendaTop10Page();
   if(page==='compra') initCompraPage();
   if(page==='aging-estoque') initAgingEstoquePage();
-  if(page==='aging-oficina') initAgingOficinaPage();
   const dt = document.getElementById('avalDashType');
   if(dt) dt.value = page==='colab'?'colab':'geral';
   if(page==='aval' && !avalData) loadAval();
   if(page==='colab' && !window._colabData) renderColabDash();
   if(page==='aging') initAgingPage();
-  if(page==='giro') initGiroPage();
   if(page==='critico') initCriticoPage();
   // Esconde sub-abas antigas do critico (layout novo não usa)
   const ctn=document.getElementById('criticoTabNav');
@@ -1108,7 +1056,7 @@ function switchPage(page) {
 function onAvalSheetChange(name) {
   const dt = document.getElementById('avalDashType');
   const type = dt ? dt.value : 'geral';
-  avalData = null; window._colabData = null; window._avalData = null;
+  avalData = null; window._colabData = null; window._avalData = null; window._colabTentativas=0;
   loadAvalMonth(name).then(()=>{ if(type==='colab') renderColabDash(); });
 }
 
@@ -2996,11 +2944,31 @@ function exportCSV(id) {
   a.download='Vendas_'+names[id]+'.csv'; a.click();
 }
 function timeToSec(v) {
-  if(!v||v===''||v===null) return null;
-  const s=String(v).replace(/^0 days /,'').trim();
-  const m=s.match(/(\d+):(\d{2}):(\d{2})/);
-  if(m) return parseInt(m[1])*3600+parseInt(m[2])*60+parseInt(m[3]);
-  return null;
+  // Aceita H:M:S sem zero à esquerda (ex.: "0:8:11", "13:36:6"), HH:MM:SS,
+  // prefixo de dias ("1 day 2:03:04" / "2 days ..."), M:SS e número
+  // (fração de dia do Sheets/Excel, ex.: 0.0057 ≈ 8min13s).
+  // Antes a regex exigia \d{2} em minutos/segundos e descartava ~92% dos
+  // tempos de mesa (quase todos < 10min), inflando a média e zerando lojas.
+  if(v===null||v===undefined||v==='') return null;
+  if(typeof v==='number'){
+    if(!isFinite(v)||v<0) return null;
+    return v<2 ? Math.round(v*86400) : Math.round(v); // <2 = fração de dia; senão já é segundos
+  }
+  let str=String(v).trim();
+  if(!str||str==='—'||str==='-') return null;
+  let dias=0;
+  const dm=str.match(/^(\d+)\s*(?:days?|dias?)\s+/i);
+  if(dm){ dias=parseInt(dm[1],10); str=str.slice(dm[0].length).trim(); }
+  const m=str.match(/^(\d+):(\d{1,2})(?::(\d{1,2})(?:[.,]\d+)?)?$/);
+  if(!m) return null;
+  const a=parseInt(m[1],10), b=parseInt(m[2],10);
+  if(m[3]!==undefined){ // H:M:S
+    const c=parseInt(m[3],10);
+    if(b>59||c>59) return null;
+    return dias*86400 + a*3600 + b*60 + c;
+  }
+  if(b>59) return null;
+  return dias*86400 + a*60 + b; // M:SS
 }
 function secToStr(s) {
   if(s===null||s===undefined||isNaN(s)) return '—';
@@ -3015,9 +2983,11 @@ function sBadge(v){const n=parseFloat(v)||0;if(n<=0.25)return'<span class="badge
 // ── AVAL LOAD ─────────────────────────────────────────────────────────────────
 async function loadAval() {
   if(!API_AVAL) {
+    window._avalLoadError='Configure a URL de Avaliação em ⚙️';
     document.getElementById('avalBody').innerHTML='<div style="padding:2rem;color:var(--red);font-size:13px"> Configure a URL de Avaliação em ️</div>';
     return;
   }
+  window._avalLoading=true; window._avalLoadError=null;
   document.getElementById('loadingAval').style.display='block';
   document.getElementById('avalBody').innerHTML='';
   try {
@@ -3031,12 +3001,15 @@ async function loadAval() {
     sel.value = last;
     await loadAvalMonth(last);
   } catch(e) {
+    window._avalLoadError=e.message;
     document.getElementById('avalBody').innerHTML=`<div style="padding:2rem;color:var(--red);font-size:13px">Erro: ${e.message}<br><button onclick="loadAval()" style="margin-top:12px;background:#1a7a4c;color:#fff;border:none;border-radius:3px;padding:7px 16px;font-size:12px;font-weight:700;cursor:pointer">↻ Tentar novamente</button></div>`;
   }
+  window._avalLoading=false;
   document.getElementById('loadingAval').style.display='none';
 }
 
 async function loadAvalMonth(name) {
+  window._avalLoading=true; window._avalLoadError=null;
   document.getElementById('loadingAval').style.display='block';
   document.getElementById('avalBody').innerHTML='';
   try {
@@ -3049,8 +3022,10 @@ async function loadAvalMonth(name) {
     avalData = computed;
     renderAval(computed);
   } catch(e) {
+    window._avalLoadError=e.message;
     document.getElementById('avalBody').innerHTML=`<div style="padding:2rem;color:var(--red);font-size:13px">Erro: ${e.message}<br><button onclick="loadAvalMonth('${String(name).replace(/'/g,"\\'")}')" style="margin-top:12px;background:#1a7a4c;color:#fff;border:none;border-radius:3px;padding:7px 16px;font-size:12px;font-weight:700;cursor:pointer">↻ Tentar novamente</button></div>`;
   }
+  window._avalLoading=false;
   document.getElementById('loadingAval').style.display='none';
 }
 
@@ -3085,14 +3060,14 @@ function computeAval(rows,name) {
     e.n++;
     if(av!==null){e.avS+=av;e.avN++;allAv.push(av);if(av>1200)e.av20++;}
     if(me!==null){e.meS+=me;e.meN++;allMe.push(me);if(me>600)e.me10++;}
-    if((av||0)+(me||0)>1800) e.o30++;
+    if((av!==null||me!==null) && (av||0)+(me||0)>1800) e.o30++;
   });
 
   const empresas=Object.values(empMap).map(e=>{
     const avgAv=e.avN?e.avS/e.avN:null;
     const avgMe=e.meN?e.meS/e.meN:null;
     const p30=e.n?e.o30/e.n:0;
-    return{empresa:e.emp,qtd:e.n,avgAv,avgMe,avN:e.avN,meN:e.meN,av20:e.av20,me10:e.me10,o30:e.o30,p30,avgTotal:(avgAv||0)+(avgMe||0)};
+    return{empresa:e.emp,qtd:e.n,avgAv,avgMe,avN:e.avN,meN:e.meN,av20:e.av20,me10:e.me10,o30:e.o30,p30,avgTotal:(avgAv===null&&avgMe===null)?null:(avgAv||0)+(avgMe||0)};
   }).sort((a,b)=>b.qtd-a.qtd);
 
   const tq=empresas.reduce((s,r)=>s+r.qtd,0);
@@ -3139,8 +3114,9 @@ function top10Tbl(rows, mode, tblId) {
   if(ss.col && ss.col !== 'rank') {
     sorted.sort((a,b) => {
       let va = a[ss.col], vb = b[ss.col];
+      const na = va===null||va===undefined, nb = vb===null||vb===undefined;
+      if(na||nb) return na&&nb?0:(na?1:-1); // sem tempo vai sempre para o fim
       if(typeof va === 'string') { va=va.toLowerCase(); vb=vb.toLowerCase(); }
-      va = va||0; vb = vb||0;
       return ss.dir==='asc' ? (va>vb?1:va<vb?-1:0) : (va<vb?1:va>vb?-1:0);
     });
   }
@@ -3199,8 +3175,8 @@ function computeColabSection(empresas, lojas) {
   const allMe= secEmps.flatMap(e=>Array(e.meN||0).fill(e.avgMe||0));
   const totalAvN = secEmps.reduce((s,r)=>s+(r.avN||0),0);
   const totalMeN = secEmps.reduce((s,r)=>s+(r.meN||0),0);
-  const gAv = totalAvN ? secEmps.reduce((s,r)=>s+(r.avgAv||0)*(r.avN||0),0) / totalAvN : 0;
-  const gMe = totalMeN ? secEmps.reduce((s,r)=>s+(r.avgMe||0)*(r.meN||0),0) / totalMeN : 0;
+  const gAv = totalAvN ? secEmps.reduce((s,r)=>s+(r.avgAv||0)*(r.avN||0),0) / totalAvN : null;
+  const gMe = totalMeN ? secEmps.reduce((s,r)=>s+(r.avgMe||0)*(r.meN||0),0) / totalMeN : null;
   const p30 = tq ? to30/tq : 0;
   return { empresas: secEmps.sort((a,b)=>b.qtd-a.qtd), tq, to30, tav20, tme10, gAv, gMe, p30, lojas:secEmps.length };
 }
@@ -3264,7 +3240,7 @@ function colabDetailTable(sec, name) {
     <td style="text-align:center">${sec.tme10}</td>
     <td style="text-align:center;color:${sCol(sec.p30)}">${sPct(sec.p30)}</td>
     <td style="text-align:center">*</td>
-    <td style="text-align:center">${secToStr(sec.gAv+sec.gMe)}</td>
+    <td style="text-align:center">${secToStr((sec.gAv===null&&sec.gMe===null)?null:(sec.gAv||0)+(sec.gMe||0))}</td>
   </tr>`;
   return `<table style="width:100%;border-collapse:collapse;font-size:12px">
     <thead><tr style="background:#1e1e1e;color:#fff">${hd}</tr></thead>
@@ -3272,14 +3248,38 @@ function colabDetailTable(sec, name) {
   </table>`;
 }
 
+function _colabErro(msg){
+  // Encerra spinner e mostra erro visível com retry (nunca loading infinito)
+  if(window._colabTimer){ clearTimeout(window._colabTimer); window._colabTimer=null; }
+  window._colabTentativas=0; window._colabData=null;
+  const loading=document.getElementById('loadingColab');
+  if(loading) loading.style.display='none';
+  const b=document.getElementById('colabBody');
+  if(b) b.innerHTML='<div style="padding:2rem;color:var(--red);font-size:13px">Erro ao carregar Tempo por Colaborador: '+msg+
+    '<br><button onclick="window._avalLoadError=null;loadAval();renderColabDash()" style="margin-top:12px;background:#1a7a4c;color:#fff;border:none;border-radius:3px;padding:7px 16px;font-size:12px;font-weight:700;cursor:pointer">↻ Tentar novamente</button></div>';
+}
 function renderColabDash() {
+  const loading = document.getElementById('loadingColab');
   if(!window._avalData) {
-    // Dados ainda carregando — aguarda e tenta novamente
-    const loading = document.getElementById('loadingColab');
+    // Falha já conhecida da carga de Avaliação: erro imediato, sem esperar
+    if(window._avalLoadError && !window._avalLoading){ _colabErro(window._avalLoadError); return; }
+    // Ninguém disparou a carga ainda (ex.: entrou direto no Colaborador): dispara
+    if(!window._avalLoading && !avalData) loadAval();
+    window._colabTentativas=(window._colabTentativas||0)+1;
+    if(window._colabTentativas>200){ // ~60s (200 × 300ms)
+      _colabErro('tempo esgotado aguardando os dados de Avaliação (60s). Verifique a URL em ⚙️ e a conexão.');
+      return;
+    }
     if(loading) loading.style.display='block';
-    setTimeout(renderColabDash, 300);
+    if(window._colabTimer) clearTimeout(window._colabTimer);
+    window._colabTimer=setTimeout(renderColabDash, 300);
     return;
   }
+  // Sucesso: encerra spinner/timer antes de montar
+  if(window._colabTimer){ clearTimeout(window._colabTimer); window._colabTimer=null; }
+  window._colabTentativas=0;
+  if(loading) loading.style.display='none';
+  try{
   window._colabData = true;
   const empresas = window._avalData.empresas;
   const sheetName = window._avalData.name;
@@ -3336,8 +3336,8 @@ function renderColabDash() {
       to30: unmapped.reduce((s,r)=>s+r.o30,0),
       tav20: unmapped.reduce((s,r)=>s+r.av20,0),
       tme10: unmapped.reduce((s,r)=>s+r.me10,0),
-      gAv: unmapped.length ? unmapped.reduce((s,r)=>s+(r.avgAv||0)*(r.avN||0),0)/(unmapped.reduce((s,r)=>s+(r.avN||0),0)||1) : 0,
-      gMe: unmapped.length ? unmapped.reduce((s,r)=>s+(r.avgMe||0)*(r.meN||0),0)/(unmapped.reduce((s,r)=>s+(r.meN||0),0)||1) : 0,
+      gAv: (function(){const n=unmapped.reduce((s,r)=>s+(r.avN||0),0);return n?unmapped.reduce((s,r)=>s+(r.avgAv||0)*(r.avN||0),0)/n:null;})(),
+      gMe: (function(){const n=unmapped.reduce((s,r)=>s+(r.meN||0),0);return n?unmapped.reduce((s,r)=>s+(r.avgMe||0)*(r.meN||0),0)/n:null;})(),
       p30: 0, lojas: unmapped.length
     };
     unmappedSec.p30 = unmappedSec.tq ? unmappedSec.to30/unmappedSec.tq : 0;
@@ -3388,7 +3388,7 @@ function renderColabDash() {
             <td style="text-align:center">${sec.tme10}</td>
             <td style="text-align:center;font-weight:700;color:${sCol(sec.p30)}">${sPct(sec.p30)}</td>
             <td style="text-align:center">${sec.lojas}</td>
-            <td style="text-align:center">${secToStr(sec.gAv+sec.gMe)}</td>
+            <td style="text-align:center">${secToStr((sec.gAv===null&&sec.gMe===null)?null:(sec.gAv||0)+(sec.gMe||0))}</td>
           </tr>`).join('')}
           <tr class="total-row">
             <td colspan="2">TOTAL GERAL</td>
@@ -3418,6 +3418,7 @@ function renderColabDash() {
   </div>`;
 
   b.innerHTML = html;
+  }catch(e){ _colabErro(e.message); }
 }
 
 // Sortable main aval table
@@ -3441,7 +3442,9 @@ function renderAvalTable(empresas) {
   let sorted = [...empresas];
   if(ss.col && ss.col!=='rank') {
     sorted.sort((a,b)=>{
-      let va=a[ss.col]||0, vb=b[ss.col]||0;
+      let va=a[ss.col], vb=b[ss.col];
+      const na=va===null||va===undefined, nb=vb===null||vb===undefined;
+      if(na||nb) return na&&nb?0:(na?1:-1); // sem tempo vai sempre para o fim
       if(typeof va==='string'){va=va.toLowerCase();vb=vb.toLowerCase();}
       return ss.dir==='asc'?(va>vb?1:va<vb?-1:0):(va<vb?1:va>vb?-1:0);
     });
@@ -3459,8 +3462,8 @@ function renderAvalTable(empresas) {
   // Média ponderada pelo nº de avaliações (mesma conta do cartão "Média Avaliação").
   // Antes era média simples das médias das empresas: loja com 3 avaliações pesava igual a uma com 300.
   const _nAv = empresas.reduce((s,r)=>s+(r.avN||0),0), _nMe = empresas.reduce((s,r)=>s+(r.meN||0),0);
-  const gAv = _nAv ? empresas.reduce((s,r)=>s+(r.avgAv||0)*(r.avN||0),0)/_nAv : 0;
-  const gMe = _nMe ? empresas.reduce((s,r)=>s+(r.avgMe||0)*(r.meN||0),0)/_nMe : 0;
+  const gAv = _nAv ? empresas.reduce((s,r)=>s+(r.avgAv||0)*(r.avN||0),0)/_nAv : null;
+  const gMe = _nMe ? empresas.reduce((s,r)=>s+(r.avgMe||0)*(r.meN||0),0)/_nMe : null;
   const tq  = empresas.reduce((s,r)=>s+r.qtd,0);
   const tav20 = empresas.reduce((s,r)=>s+r.av20,0);
   const tme10 = empresas.reduce((s,r)=>s+r.me10,0);
@@ -3487,7 +3490,7 @@ function renderAvalTable(empresas) {
     <td class="ctr">${tav20}</td><td class="ctr">${tme10}</td>
     <td class="ctr" style="color:${sCol(gP30)}">${sPct(gP30)}</td>
     <td class="ctr">*</td>
-    <td class="ctr">${secToStr(gAv+gMe)}</td>
+    <td class="ctr">${secToStr((gAv===null&&gMe===null)?null:(gAv||0)+(gMe||0))}</td>
   </tr>`;
 
   return `<table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr>${hd}</tr></thead><tbody>${bd}${totalRow}</tbody></table>`;
@@ -3602,6 +3605,7 @@ function renderAval(d) {
 }
 // ── GIRO DE ESTOQUE ──────────────────────────────────────────────────────────
 function initGiroPage() {
+  if(!document.getElementById('giroSheetSelect')) return; // aba removida
   const sel = document.getElementById('giroSheetSelect');
   const vendaSel = document.getElementById('sheetSelect');
   if(!sel || !vendaSel || sel.options.length > 1) return;
@@ -6366,6 +6370,7 @@ let _agingOfSelectedLojas = new Set();
 let _agingOfAllLojas = [];
 
 function initAgingOficinaPage() {
+  if(!document.getElementById('aging-oficina-body')) return; // aba removida
   if(!API_ESTOQUE) {
     document.getElementById('aging-oficina-body').innerHTML=
       '<div style="padding:2rem;color:var(--muted)">Configure a URL da API de Estoque nas configura\u00e7\u00f5es (\u2699).</div>';
@@ -6846,6 +6851,7 @@ function _bcNum(v){
 }
 
 function initBackCustoPage() {
+  if(!document.getElementById('back-custo-body')) return; // aba removida
   const body = document.getElementById('back-custo-body');
   if(!API_BACKCUSTO) {
     body.innerHTML = '<div style="padding:2rem;color:var(--muted)">Configure a URL da API <b>Back - Custo</b> nas configurações (⚙).</div>';
@@ -7599,6 +7605,7 @@ function loadAval2Sheet(name){
       finalidade: String(r['Finalidade']||'').trim().toUpperCase() || '(s/ finalidade)',
       classif: String(r['Classificacao']||'').trim().toUpperCase() || '(s/ classif)',
       placa: String(r['Placa']||'').trim().toUpperCase(),
+      id: String(_av2Pick(r,['ID','Id','id','ID Avaliacao','IdAvaliacao'])||'').trim(),
       data: String(r['DataCriacao']||'').trim(),   // coluna E — referência do mês
       valorAval: +r['ValorAval']||0,               // coluna U
       fipe: +r['FIPE']||0,                         // coluna AE
@@ -7658,7 +7665,7 @@ function _av2DupGroups(base){
   const dups=[];
   Object.entries(byPlaca).forEach(([p,arr])=>{
     if(arr.length>1){
-      const ord=arr.slice().sort((a,b)=>String(b.data||'').localeCompare(String(a.data||'')));
+      const ord=arr.slice().sort((a,b)=>_av2DataHoraKey(b.data).localeCompare(_av2DataHoraKey(a.data)));
       dups.push({placa:p, n:arr.length, ocorrencias:ord, mantida:keptByPlaca[p]});
     }
   });
@@ -7798,7 +7805,22 @@ function exportAv2Dup(){
   setTimeout(()=>{ document.body.removeChild(a); URL.revokeObjectURL(url); },100);
 }
 
-// Dedup GLOBAL por placa: mantém a avaliação de MAIOR Data de Criação (coluna E).
+// Chave comparável de data+hora: aceita ISO (aaaa-mm-dd[ T]hh:mm[:ss]) e
+// BR (dd/mm/aaaa[ hh:mm[:ss]]). Sem hora, vale 00:00:00. Vazio/inválido = ''.
+function _av2DataHoraKey(s){
+  s=String(s||'').trim();
+  let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+  if(m) return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0')+' '+
+    (m[4]||'0').padStart(2,'0')+':'+(m[5]||'0').padStart(2,'0')+':'+(m[6]||'0').padStart(2,'0');
+  m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+  if(m) return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')+' '+
+    (m[4]||'0').padStart(2,'0')+':'+(m[5]||'0').padStart(2,'0')+':'+(m[6]||'0').padStart(2,'0');
+  return '';
+}
+// Dedup GLOBAL por placa: mantém a avaliação mais recente por DATA+HORA de
+// Criação (coluna E); empate de horário desempata pelo maior ID (quando a
+// base traz ID). Antes comparava só a data: duplicidade no mesmo dia ficava
+// com a última linha da planilha, nem sempre a avaliação mais recente.
 // Placas em branco não são agrupadas (cada uma conta, pois não dá p/ saber se é a mesma).
 function _av2DedupPlaca(rows){
   const ultima={};   // placa -> linha vencedora
@@ -7807,8 +7829,13 @@ function _av2DedupPlaca(rows){
     const p=(r.placa||'').trim().toUpperCase();
     if(!p || p==='—'){ semPlaca.push(r); return; }
     const atual=ultima[p];
-    // data no formato aaaa-mm-dd (comparação lexical funciona); vazio perde
-    if(!atual || String(r.data||'') > String(atual.data||'')){ ultima[p]=r; }
+    if(!atual){ ultima[p]=r; return; }
+    const kr=_av2DataHoraKey(r.data), ka=_av2DataHoraKey(atual.data);
+    if(kr>ka){ ultima[p]=r; return; }
+    if(kr===ka){
+      const ir=parseFloat(String(r.id||'').replace(/[^0-9.]/g,'')), ia=parseFloat(String(atual.id||'').replace(/[^0-9.]/g,''));
+      if(isFinite(ir) && (!isFinite(ia) || ir>ia)) ultima[p]=r;
+    }
   });
   return Object.values(ultima).concat(semPlaca);
 }
