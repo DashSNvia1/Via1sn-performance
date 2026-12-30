@@ -9018,7 +9018,7 @@ function initOportunidadesPage(force){
  }).catch(function(e){_oportFonte='API falhou ('+e.message+') — mostrando Excel mensal Dezembro 26';renderOportunidades();});}
 }
 // ── Filtros no mesmo padrão da aba Avaliações (dropdown com busca + caixas de seleção) ──
-var _OP_DIMS=[['uf','Estado'],['loja','Loja'],['marca','Marca'],['modelo','Modelo'],['finalidade','Finalidade'],['classificacao','Classificação (avaliação)'],['categoria','Categoria (regra nova)'],['comparacao','Avaliação × regra nova'],['faixaIdade','Faixa de idade'],['faixaKm','Faixa de KM'],['faixaGasto','Gasto previsto'],['situacao','Situação']];
+var _OP_DIMS=[['uf','Estado'],['loja','Loja'],['marca','Marca'],['modelo','Modelo'],['finalidade','Finalidade'],['classificacao','Classificação (avaliação)'],['comparacao','Avaliação × regra nova'],['faixaIdade','Faixa de idade'],['faixaKm','Faixa de KM'],['faixaGasto','Gasto previsto'],['situacao','Situação']];
 var _OP_FEM={loja:1,marca:1,categoria:1,faixaIdade:1,faixaKm:1,situacao:1,finalidade:1,classificacao:1,comparacao:1};
 var _OP_ORDEM={faixaIdade:['Até 7 anos','8 a 10 anos','Mais de 10 anos','(sem dado)'],faixaKm:['Até 30 mil km','30 a 60 mil km','60 a 100 mil km','Acima de 100 mil km','(sem dado)'],faixaGasto:['R$ 0','Até R$ 1.500','R$ 1.501 a 3.000','R$ 3.001 a 5.000','Acima de R$ 5.000','(sem dado)'],categoria:['A','B','C','(sem categoria)'],classificacao:['A','B','C','D','E','(sem classificação)'],comparacao:['Regra nova melhor que a avaliação','Igual','Regra nova pior que a avaliação','(sem dado)'],situacao:['Potencial','Negociar valor','Dados incompletos']};
 var _opAll={},_opSel={},_opPlaca='',_opPeriodo={ini:'',fim:''},_opOrdem='',_opDDListener=false;
