@@ -9115,7 +9115,7 @@ function _opCard(r){
  return '<div class="op-card"><div class="op-grid">'
  +'<div><div class="op-plate">'+_opEsc(r.placa)+'</div><div class="op-small">Data: '+_opEsc(r.data)+'</div></div>'
  +'<div><div class="op-model">'+_opEsc(r.marca+' '+r.modelo)+'</div><div class="op-small">'+_opEsc(r.versao)+'<br>'+_opEsc(r.loja)+' · '+_opEsc(r.uf)+'</div></div>'
- +'<div><div class="op-lab">Regra nova / Idade</div><div style="margin:5px 0"><span class="op-cat">'+_opEsc(r.categoria||'—')+'</span> <b>'+(r.idade==null?'—':r.idade+' ano(s)')+'</b></div><div class="op-small">Ano '+_opEsc(r.ano==null?'—':r.ano)+'<br>Avaliação: <b>'+_opEsc(r.classificacao)+'</b> · '+_opEsc(r.finalidade)+'</div></div>'
+ +'<div><div class="op-lab">Categoria / Idade</div><div style="margin:5px 0"><span class="op-cat">'+_opEsc(/^\(/.test(r.classificacao)?'—':r.classificacao)+'</span> <b>'+(r.idade==null?'—':r.idade+' ano(s)')+'</b></div><div class="op-small">Ano '+_opEsc(r.ano==null?'—':r.ano)+' · '+_opEsc(r.finalidade)+'<br>Regra nova: <b>'+_opEsc(/^\(/.test(r.categoria)?'—':r.categoria)+'</b></div></div>'
  +'<div><div class="op-lab">KM / Ano</div><div class="op-val">'+(r.km==null?'—':r.km.toLocaleString('pt-BR'))+'</div><div class="op-small">'+(r.kmAno==null?'—':r.kmAno.toLocaleString('pt-BR')+' km/ano')+'</div></div>'
  +'<div><div class="op-lab">Gasto previsto</div><div class="op-val">'+_opRS(r.gasto)+'</div></div>'
  +'<div><div class="op-lab">Oferta / FIPE</div><div class="op-val">'+_opRS(r.valor)+'</div><div class="op-small">FIPE: '+_opRS(r.fipe)+'<br>% pago: '+(r.pct==null?'—':(r.pct*100).toFixed(1).replace('.',',')+'%')+'</div></div>'
