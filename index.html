@@ -1163,6 +1163,7 @@ function refreshAll() {
   const icon = document.getElementById('refreshIcon');
   icon.classList.add('spin');
   setTimeout(()=>icon.classList.remove('spin'), 1500);
+  if(currentPage==='oportunidades'){ initOportunidadesPage(true); return; }
   if(currentPage==='vendas') loadVendas();
   else { avalData=null; loadAval(); }
 }
@@ -9007,47 +9008,103 @@ function _opNorm(r){
 function initOportunidadesPage(force){
  var inp=document.getElementById('apiUrl10');if(inp&&API_OPORT)inp.value=API_OPORT;
  if(_oportLoaded&&!force){renderOportunidades();return}
- _oportRows=OPORT_SNAPSHOT.map(_opNorm);_oportLoaded=true;renderOportunidades();
+ _oportRows=OPORT_SNAPSHOT.map(_opNorm).map(_opFaixas);_oportLoaded=true;renderOportunidades();
  if(API_OPORT){jsonp(API_OPORT,{action:'list'},{noCache:true}).then(function(d){
    if(!d||!d.ok)throw new Error((d&&d.erro)||'resposta inválida');
-   _oportRows=(d.rows||[]).map(_opNorm);_oportFonte='Ao vivo — planilha Google Oportunidades (PE/PB/BA/CE) · '+(d.total||_oportRows.length)+' placas';renderOportunidades();
+   _oportRows=(d.rows||[]).map(_opNorm).map(_opFaixas);_oportFonte='Ao vivo — planilha Google Oportunidades (PE/PB/BA/CE) · '+(d.total||_oportRows.length)+' placas';renderOportunidades();
  }).catch(function(e){_oportFonte='API falhou ('+e.message+') — mostrando Excel mensal Dezembro 26';renderOportunidades();});}
 }
-function _opOpts(vals,sel){return '<option value="">Todos</option>'+vals.map(function(v){return '<option '+(v===sel?'selected':'')+' value="'+_opEsc(v)+'">'+_opEsc(v)+'</option>'}).join('')}
-function _opUniq(k){var s={};_oportRows.forEach(function(r){if(r[k])s[r[k]]=1});return Object.keys(s).sort()}
-function renderOportunidades(){
- var el=document.getElementById('oportunidades-body');if(!el)return;
- var f=window._opF||(window._opF={uf:'',loja:'',cat:'',idade:'',sit:'',km:100000,gasto:5000,dias:31,ordCusto:'',ordOferta:'',busca:''});
- var lojas=_opUniq('loja').filter(function(l){return !f.uf||_oportRows.some(function(r){return r.loja===l&&r.uf===f.uf})});
- var base=_oportRows.filter(function(r){
-  var m=String(r.data).match(/(\d{2})\/(\d{2})\/(\d{4})/),dias=m?(Date.now()-new Date(+m[3],+m[2]-1,+m[1]))/864e5:999;
-  var busca=(r.placa+' '+r.marca+' '+r.modelo+' '+r.versao+' '+r.loja).toLowerCase();
-  return (!f.uf||r.uf===f.uf)&&(!f.loja||r.loja===f.loja)&&(!f.cat||r.categoria===f.cat)&&(!f.idade||(f.idade==='7'?r.idade<=7:f.idade==='10'?r.idade<=10:r.idade>10))&&(!f.sit||r.situacao===f.sit)&&(r.km==null||r.km<=f.km)&&(r.gasto==null||r.gasto<=f.gasto)&&dias<=f.dias&&(!f.busca||busca.indexOf(f.busca.toLowerCase())>=0);
+// ── Filtros no mesmo padrão da aba Avaliações (dropdown com busca + caixas de seleção) ──
+var _OP_DIMS=[['uf','Estado'],['loja','Loja'],['marca','Marca'],['modelo','Modelo'],['categoria','Categoria'],['faixaIdade','Faixa de idade'],['faixaKm','Faixa de KM'],['faixaGasto','Gasto previsto'],['situacao','Situação']];
+var _OP_FEM={loja:1,marca:1,categoria:1,faixaIdade:1,faixaKm:1,situacao:1};
+var _OP_ORDEM={faixaIdade:['Até 7 anos','8 a 10 anos','Mais de 10 anos','(sem dado)'],faixaKm:['Até 30 mil km','30 a 60 mil km','60 a 100 mil km','Acima de 100 mil km','(sem dado)'],faixaGasto:['R$ 0','Até R$ 1.500','R$ 1.501 a 3.000','R$ 3.001 a 5.000','Acima de R$ 5.000','(sem dado)'],categoria:['A','B','C','(sem categoria)'],situacao:['Potencial','Negociar valor','Dados incompletos']};
+var _opAll={},_opSel={},_opPlaca='',_opPeriodo={ini:'',fim:''},_opOrdem='',_opDDListener=false;
+function _opFaixas(r){
+ r.faixaIdade=r.idade==null?'(sem dado)':r.idade<=7?'Até 7 anos':r.idade<=10?'8 a 10 anos':'Mais de 10 anos';
+ r.faixaKm=r.km==null?'(sem dado)':r.km<=30000?'Até 30 mil km':r.km<=60000?'30 a 60 mil km':r.km<=100000?'60 a 100 mil km':'Acima de 100 mil km';
+ r.faixaGasto=r.gasto==null?'(sem dado)':r.gasto===0?'R$ 0':r.gasto<=1500?'Até R$ 1.500':r.gasto<=3000?'R$ 1.501 a 3.000':r.gasto<=5000?'R$ 3.001 a 5.000':'Acima de R$ 5.000';
+ if(!r.categoria)r.categoria='(sem categoria)';
+ return r;
+}
+function _opVal(r,k){var v=r[k];return (v===undefined||v===null||v==='')?'(vazio)':String(v)} // modelo pode vir como número (ex.: Peugeot 2008)
+function _opIniciaFiltros(){
+ _OP_DIMS.forEach(function(d){var k=d[0],s={};
+  _oportRows.forEach(function(r){s[_opVal(r,k)]=1});
+  var vals=Object.keys(s),ord=_OP_ORDEM[k];
+  vals.sort(ord?function(a,b){var x=ord.indexOf(a),y=ord.indexOf(b);return (x<0?99:x)-(y<0?99:y)||a.localeCompare(b)}:function(a,b){return a.localeCompare(b,'pt-BR')});
+  var antes=_opAll[k],tudo=!antes||!_opSel[k]||_opSel[k].size===antes.length;
+  _opAll[k]=vals;
+  // recarga de dados: se estava "Todos", continua "Todos"; senão mantém só o que ainda existe
+  _opSel[k]=tudo?new Set(vals):new Set(vals.filter(function(v){return _opSel[k].has(v)}));
  });
+}
+function _opDDLabel(k){return _opSel[k].size===_opAll[k].length?(_OP_FEM[k]?'Todas':'Todos'):_opSel[k].size+' selec.'}
+function _opDropdown(k,titulo){
+ var todos=_OP_FEM[k]?'Todas':'Todos';
+ var opts=_opAll[k].map(function(v){var e=_opEsc(v);
+  return '<label class="op-opt-'+k+'" data-txt="'+e+'" style="display:flex;align-items:center;gap:10px;padding:7px 14px;cursor:pointer;border-bottom:1px solid #f5f4f0;font-size:11px" onmouseenter="this.style.background=\'#f5f4f0\'" onmouseleave="this.style.background=\'\'">'
+  +'<input type="checkbox" class="op-cb-'+k+'" data-v="'+e+'"'+(_opSel[k].has(v)?' checked':'')+' onchange="_opToggleItem(\''+k+'\',this.dataset.v)">'
+  +'<span style="flex:1">'+e+'</span>'+(k==='loja'&&typeof tagRegional==='function'?tagRegional(v):'')+'</label>'}).join('');
+ return '<div style="position:relative;display:inline-block" class="op-dd-wrap">'
+ +'<button onclick="_opToggleDD(\''+k+'\')" style="display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--border);border-radius:3px;padding:6px 10px;font-size:11px;font-weight:600;cursor:pointer;justify-content:space-between">'
+ +'<span>'+titulo+'</span><span id="opLbl_'+k+'" style="color:var(--muted);font-weight:400">'+_opDDLabel(k)+'</span><span style="font-size:9px;color:var(--muted)">▼</span></button>'
+ +'<div id="opDD_'+k+'" style="display:none;position:absolute;top:100%;left:0;z-index:999;background:#fff;border:1px solid var(--border);border-radius:3px;box-shadow:0 4px 16px rgba(0,0,0,.12);min-width:250px;max-height:320px;overflow-y:auto;margin-top:2px">'
+ +'<div style="padding:7px 10px;border-bottom:1px solid #e0dfd8;position:sticky;top:0;background:#fff;z-index:1"><input type="text" placeholder="Digitar para buscar..." oninput="_opFiltraDD(\''+k+'\',this.value)" style="width:100%;box-sizing:border-box;border:1px solid var(--border2);border-radius:3px;padding:5px 8px;font-size:11px"></div>'
+ +'<label style="display:flex;align-items:center;gap:10px;padding:8px 14px;cursor:pointer;border-bottom:1px solid #e0dfd8;font-size:12px;font-weight:600"><input type="checkbox" id="opAll_'+k+'"'+(_opSel[k].size===_opAll[k].length?' checked':'')+' onchange="_opToggleAll(\''+k+'\',this.checked)"><span>'+todos+'</span></label>'
+ +opts+'</div></div>';
+}
+function _opToggleDD(k){_OP_DIMS.forEach(function(d){var dd=document.getElementById('opDD_'+d[0]);if(dd)dd.style.display=(d[0]===k&&dd.style.display==='none')?'block':'none'})}
+function _opToggleItem(k,v){if(_opSel[k].has(v))_opSel[k].delete(v);else _opSel[k].add(v);_opAplica()}
+function _opToggleAll(k,on){_opSel[k]=on?new Set(_opAll[k]):new Set();document.querySelectorAll('.op-cb-'+k).forEach(function(cb){cb.checked=on});_opAplica()}
+function _opFiltraDD(k,txt){var n=function(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()},t=n(txt);document.querySelectorAll('.op-opt-'+k).forEach(function(l){l.style.display=(!t||n(l.dataset.txt).indexOf(t)>=0)?'flex':'none'})}
+function _opAplica(){_OP_DIMS.forEach(function(d){var lb=document.getElementById('opLbl_'+d[0]);if(lb)lb.textContent=_opDDLabel(d[0]);var a=document.getElementById('opAll_'+d[0]);if(a)a.checked=_opSel[d[0]].size===_opAll[d[0]].length});_opRenderConteudo()}
+function _opSetPlaca(v){_opPlaca=v;_opRenderConteudo()}
+function _opSetPeriodo(c,v){_opPeriodo[c]=v;_opRenderConteudo()}
+function _opSetOrdem(v){_opOrdem=v;_opRenderConteudo()}
+function _opClear(){_OP_DIMS.forEach(function(d){_opSel[d[0]]=new Set(_opAll[d[0]])});_opPlaca='';_opPeriodo={ini:'',fim:''};_opOrdem='';renderOportunidades()}
+function _opTab(t){_oportTab=t;_opRenderConteudo()}
+function _opISO(d){var m=String(d||'').match(/(\d{2})\/(\d{2})\/(\d{4})/);return m?m[3]+'-'+m[2]+'-'+m[1]:''}
+function _opBase(){
+ var pl=_opPlaca.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+ return _oportRows.filter(function(r){
+  for(var i=0;i<_OP_DIMS.length;i++){var k=_OP_DIMS[i][0];if(!_opSel[k].has(_opVal(r,k)))return false}
+  if(pl&&String(r.placa).toUpperCase().replace(/[^A-Z0-9]/g,'').indexOf(pl)<0)return false;
+  var iso=_opISO(r.data);
+  if(_opPeriodo.ini&&(!iso||iso<_opPeriodo.ini))return false;
+  if(_opPeriodo.fim&&(!iso||iso>_opPeriodo.fim))return false;
+  return true;
+ });
+}
+function renderOportunidades(){
+ var el=document.getElementById('oportunidades-body');if(!el||!_oportRows)return;
+ _opIniciaFiltros();
+ var falhou=/^API falhou/.test(_oportFonte||'');
+ el.innerHTML='<div class="op-head"><div><div class="op-title">Oportunidades — Veículos em Repasse</div><div class="op-sub">Carros com potencial para Showroom · cortes da rotina: gasto até R$ 5.000 · até 100.000 km · ano 2015+'
+  +(falhou?'<br><span style="color:#a50e0e">'+_opEsc(_oportFonte)+'</span>':'')+'</div></div><div class="op-kpis" id="op-kpis"></div></div>'
+  +'<div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap">'+_OP_DIMS.map(function(d){return _opDropdown(d[0],d[1])}).join('')+'</div>'
+  +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap">'
+  +'<div style="display:flex;align-items:center;gap:5px"><span style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--muted)">Placa:</span><input type="text" placeholder="Digite a placa..." value="'+_opEsc(_opPlaca)+'" oninput="_opSetPlaca(this.value)" style="border:1px solid var(--border2);border-radius:3px;padding:5px 8px;font-size:11px;width:130px;text-transform:uppercase"></div>'
+  +'<div style="display:flex;align-items:center;gap:5px"><span style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--muted)">Período (data da avaliação):</span><input type="date" value="'+_opPeriodo.ini+'" onchange="_opSetPeriodo(\'ini\',this.value)" style="border:1px solid var(--border2);border-radius:3px;padding:4px 6px;font-size:11px"><span style="color:var(--muted)">→</span><input type="date" value="'+_opPeriodo.fim+'" onchange="_opSetPeriodo(\'fim\',this.value)" style="border:1px solid var(--border2);border-radius:3px;padding:4px 6px;font-size:11px"></div>'
+  +'<div style="display:flex;align-items:center;gap:5px"><span style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--muted)">Ordenar:</span><select onchange="_opSetOrdem(this.value)" style="border:1px solid var(--border2);border-radius:3px;padding:5px 8px;font-size:11px;background:#fff">'
+  +[['','Padrão'],['margem','Maior margem até o teto'],['gastoAsc','Menor gasto'],['gastoDesc','Maior gasto'],['pctAsc','Menor % pago'],['pctDesc','Maior % pago'],['data','Mais recentes']].map(function(o){return '<option value="'+o[0]+'"'+(_opOrdem===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></div>'
+  +'<button onclick="_opClear()" style="background:#fff;border:1px solid var(--border2);border-radius:3px;padding:6px 12px;font-size:11px;font-weight:600;cursor:pointer">Limpar filtros</button></div>'
+  +'<div id="op-conteudo"></div>';
+ if(!_opDDListener){_opDDListener=true;document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.op-dd-wrap'))return;_OP_DIMS.forEach(function(d){var dd=document.getElementById('opDD_'+d[0]);if(dd)dd.style.display='none'})})}
+ _opRenderConteudo();
+}
+function _opRenderConteudo(){
+ var box=document.getElementById('op-conteudo');if(!box)return;
+ var base=_opBase(),livres=base.filter(function(r){return !r.decisao});
+ var cnt=function(s){return livres.filter(function(r){return r.situacao===s}).length};
+ var k=document.getElementById('op-kpis');
+ if(k)k.innerHTML='<div class="op-kpi"><b>'+livres.length+'</b><span>Oportunidades</span></div><div class="op-kpi"><b>'+cnt('Potencial')+'</b><span>Potenciais</span></div><div class="op-kpi"><b>'+cnt('Negociar valor')+'</b><span>Negociar valor</span></div><div class="op-kpi"><b>'+cnt('Dados incompletos')+'</b><span>Dados incompletos</span></div>';
  var rows=base.filter(function(r){return _oportTab==='disp'?!r.decisao:_oportTab==='pux'?r.decisao==='Puxado':r.decisao==='Descartado'});
- if(f.ordCusto)rows.sort(function(a,b){return f.ordCusto==='asc'?(a.gasto||0)-(b.gasto||0):(b.gasto||0)-(a.gasto||0)});
- if(f.ordOferta)rows.sort(function(a,b){var x=a.pct==null?9:a.pct,y=b.pct==null?9:b.pct;return f.ordOferta==='asc'?x-y:y-x});
- var pot=base.filter(function(r){return !r.decisao&&r.situacao==='Potencial'}).length,neg=base.filter(function(r){return !r.decisao&&r.situacao==='Negociar valor'}).length,inc=base.filter(function(r){return !r.decisao&&r.situacao==='Dados incompletos'}).length;
- function sel(id,label,opts){return '<div><label>'+label+'</label><select onchange="_opSet(\''+id+'\',this.value)">'+opts+'</select></div>'}
- var h='<div class="op-head"><div><div class="op-title">Oportunidades — Veículos em Repasse</div><div class="op-sub">Carros com potencial para Showroom · cortes da rotina: gasto até R$ 5.000 · até 100.000 km · ano 2015+<br>'+_opEsc(_oportFonte)+'</div></div>'
- +'<div class="op-kpis"><div class="op-kpi"><b>'+base.filter(function(r){return !r.decisao}).length+'</b><span>Oportunidades</span></div><div class="op-kpi"><b>'+pot+'</b><span>Potenciais</span></div><div class="op-kpi"><b>'+neg+'</b><span>Negociar valor</span></div><div class="op-kpi"><b>'+inc+'</b><span>Dados incompletos</span></div></div></div>';
- h+='<div class="op-filters">'
- +sel('uf','UF',_opOpts(_opUniq('uf'),f.uf))+sel('loja','Loja',_opOpts(lojas,f.loja))
- +sel('cat','Categoria','<option value="">A, B e C</option>'+['A','B','C'].map(function(v){return '<option '+(f.cat===v?'selected':'')+'>'+v+'</option>'}).join(''))
- +sel('idade','Faixa de idade','<option value="">Todas as idades</option><option value="7" '+(f.idade==='7'?'selected':'')+'>Até 7 anos</option><option value="10" '+(f.idade==='10'?'selected':'')+'>Até 10 anos</option><option value="11" '+(f.idade==='11'?'selected':'')+'>Mais de 10 anos</option>')
- +sel('sit','Situação',_opOpts(_opUniq('situacao'),f.sit))
- +'<div><label>KM máximo</label><input type="number" value="'+f.km+'" onchange="_opSet(\'km\',+this.value)"></div>'
- +'<div><label>Gasto previsto máximo (R$)</label><input type="number" value="'+f.gasto+'" onchange="_opSet(\'gasto\',+this.value)"></div>'
- +'<div><label>Buscar avaliações de até (dias)</label><input type="number" value="'+f.dias+'" onchange="_opSet(\'dias\',+this.value)"></div>'
- +sel('ordCusto','Ordenar por custo','<option value="">Padrão (sem ordenar)</option><option value="asc" '+(f.ordCusto==='asc'?'selected':'')+'>Menor gasto</option><option value="desc" '+(f.ordCusto==='desc'?'selected':'')+'>Maior gasto</option>')
- +sel('ordOferta','Ordenar por Oferta/FIPE','<option value="">Padrão (sem ordenar)</option><option value="asc" '+(f.ordOferta==='asc'?'selected':'')+'>Menor % pago</option><option value="desc" '+(f.ordOferta==='desc'?'selected':'')+'>Maior % pago</option>')
- +'<div><label>Placa / modelo / loja</label><input value="'+_opEsc(f.busca)+'" placeholder="Buscar veículo..." oninput="_opSet(\'busca\',this.value,true)"></div>'
- +'<div><label>&nbsp;</label><button class="op-btn" style="width:100%" onclick="_opClear()">Limpar filtros</button></div>'
- +'<div><label>&nbsp;</label><button class="op-btn" style="width:100%;background:#111;color:#fff" onclick="initOportunidadesPage(true)">Atualizar</button></div></div>';
- h+='<div class="op-tabs"><button class="'+(_oportTab==='disp'?'active':'')+'" onclick="_opTab(\'disp\')">Oportunidades ('+base.filter(function(r){return !r.decisao}).length+')</button><button class="'+(_oportTab==='pux'?'active':'')+'" onclick="_opTab(\'pux\')">Carros puxados ('+base.filter(function(r){return r.decisao==='Puxado'}).length+')</button><button class="'+(_oportTab==='desc'?'active':'')+'" onclick="_opTab(\'desc\')">Descartados ('+base.filter(function(r){return r.decisao==='Descartado'}).length+')</button></div>';
- h+='<div class="op-small" style="margin-bottom:10px">'+rows.length+' exibidos · categoria/teto calculados para leitura; dados do carro vêm do Excel/planilha de oportunidades</div>';
- h+=rows.map(_opCard).join('')||'<div class="op-card">Nenhuma oportunidade com esses filtros.</div>';
- el.innerHTML=h;
+ var n=function(v,d){return v==null?d:v};
+ var cmp={margem:function(a,b){return n(b.margem,-1e12)-n(a.margem,-1e12)},gastoAsc:function(a,b){return n(a.gasto,1e12)-n(b.gasto,1e12)},gastoDesc:function(a,b){return n(b.gasto,-1)-n(a.gasto,-1)},pctAsc:function(a,b){return n(a.pct,9)-n(b.pct,9)},pctDesc:function(a,b){return n(b.pct,-1)-n(a.pct,-1)},data:function(a,b){return _opISO(b.data).localeCompare(_opISO(a.data))}}[_opOrdem];
+ if(cmp)rows.sort(cmp);
+ box.innerHTML='<div class="op-tabs"><button class="'+(_oportTab==='disp'?'active':'')+'" onclick="_opTab(\'disp\')">Oportunidades ('+livres.length+')</button><button class="'+(_oportTab==='pux'?'active':'')+'" onclick="_opTab(\'pux\')">Carros puxados ('+base.filter(function(r){return r.decisao==='Puxado'}).length+')</button><button class="'+(_oportTab==='desc'?'active':'')+'" onclick="_opTab(\'desc\')">Descartados ('+base.filter(function(r){return r.decisao==='Descartado'}).length+')</button></div>'
+  +'<div class="op-small" style="margin-bottom:10px">'+rows.length+' exibidos · categoria e teto calculados pela regra nova sobre a FIPE</div>'
+  +(rows.map(_opCard).join('')||'<div class="op-card">Nenhuma oportunidade com esses filtros.</div>');
 }
 function _opCard(r){
  var badge=r.situacao==='Potencial'?'':r.situacao==='Negociar valor'?'neg':'inc';
@@ -9065,16 +9122,13 @@ function _opCard(r){
  +(r.decisao?'<button class="op-btn" onclick="_opDecide(\''+_opEsc(r.placa)+'\',\'\')">Reabrir</button>':'<button class="op-btn op-pull" onclick="_opDecide(\''+_opEsc(r.placa)+'\',\'Puxado\')">✓ Puxar para Showroom</button><button class="op-btn op-drop" onclick="_opDecide(\''+_opEsc(r.placa)+'\',\'Descartado\')">Descartar</button>')
  +'</div></div></div>';
 }
-function _opSet(k,v,keepFocus){window._opF[k]=v;if(k==='uf')window._opF.loja='';renderOportunidades();if(keepFocus){var i=document.querySelector('.op-filters input[placeholder="Buscar veículo..."]');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}}
-function _opClear(){window._opF={uf:'',loja:'',cat:'',idade:'',sit:'',km:100000,gasto:5000,dias:31,ordCusto:'',ordOferta:'',busca:''};renderOportunidades()}
-function _opTab(t){_oportTab=t;renderOportunidades()}
 function _opDecide(placa,decisao){
  var r=_oportRows.filter(function(x){return x.placa===placa})[0];if(!r)return;
  var resp=_ls('v1_oport_resp','');
  if(decisao&&!resp){resp=prompt('Seu nome (responsável pela decisão):','')||'';if(!resp)return;_lsSet('v1_oport_resp',resp);}
- var old={decisao:r.decisao,resp:r.resp,dataDec:r.dataDec};r.decisao=decisao;r.resp=resp;r.dataDec=decisao?new Date().toLocaleString('pt-BR'):'';renderOportunidades();
+ var old={decisao:r.decisao,resp:r.resp,dataDec:r.dataDec};r.decisao=decisao;r.resp=resp;r.dataDec=decisao?new Date().toLocaleString('pt-BR'):'';_opRenderConteudo();
  if(!API_OPORT){alert('Decisão aplicada só nesta tela. Configure a URL em ⚙ Oportunidades para gravar na planilha.');return;}
- jsonp(API_OPORT,{action:'decide',placa:placa,decisao:decisao,responsavel:resp},{noCache:true}).then(function(d){if(!d||!d.ok)throw new Error((d&&d.erro)||'falha ao gravar')}).catch(function(e){r.decisao=old.decisao;r.resp=old.resp;r.dataDec=old.dataDec;renderOportunidades();alert('Não gravou na planilha: '+e.message)});
+ jsonp(API_OPORT,{action:'decide',placa:placa,decisao:decisao,responsavel:resp},{noCache:true}).then(function(d){if(!d||!d.ok)throw new Error((d&&d.erro)||'falha ao gravar')}).catch(function(e){r.decisao=old.decisao;r.resp=old.resp;r.dataDec=old.dataDec;_opRenderConteudo();alert('Não gravou na planilha: '+e.message)});
 }
 </script>
 
